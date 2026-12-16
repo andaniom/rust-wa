@@ -1,0 +1,9 @@
+/target/
+/data/
+*.db
+*.db-shm
+*.db-wal
+/frontend/node_modules/
+.env
+.env.*
+.DS_Store

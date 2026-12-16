@@ -1,0 +1,35 @@
+[package]
+name = "rust-wa-whatsapp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rust-wa-core.workspace = true
+
+whatsapp-rust.workspace = true
+whatsapp-rust-sqlite-storage.workspace = true
+whatsapp-rust-tokio-transport.workspace = true
+whatsapp-rust-ureq-http-client.workspace = true
+
+anyhow.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+hex.workspace = true
+image = { workspace = true, default-features = false, features = ["png", "jpeg", "webp"] }
+qrcode.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }

@@ -1,0 +1,71 @@
+[workspace]
+members = ["crates/rust-wa-core", "crates/rust-wa-whatsapp", "crates/rust-wa-workers", "crates/rust-wa-server"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.95"
+
+[workspace.dependencies]
+rust-wa-core = { path = "crates/rust-wa-core" }
+rust-wa-whatsapp = { path = "crates/rust-wa-whatsapp" }
+rust-wa-workers = { path = "crates/rust-wa-workers" }
+
+# WhatsApp Web MD
+whatsapp-rust = "0.8.0"
+whatsapp-rust-sqlite-storage = "0.8.0"
+whatsapp-rust-tokio-transport = "0.8.0"
+whatsapp-rust-ureq-http-client = "0.8.0"
+
+# SQLite Persistence
+sqlx = { version = "0.9", features = ["sqlite", "runtime-tokio", "migrate", "chrono", "json"] }
+
+# HTTP, WebSocket & Middleware
+axum = { version = "0.8", features = ["ws", "multipart", "macros"] }
+tower-http = { version = "0.7", features = ["cors", "trace"] }
+
+# OpenAPI / Swagger
+utoipa = { version = "6.0", features = ["axum_extras", "chrono", "uuid"] }
+utoipa-swagger-ui = { version = "10.0", features = ["axum", "vendored"] }
+
+# Embedded Frontend
+rust-embed = "8.14"
+mime_guess = "2.0"
+
+# MCP Server
+rmcp = { version = "3.14", features = ["server", "macros", "transport-io", "transport-streamable-http-server"] }
+schemars = { version = "1.2", features = ["chrono04"] }
+
+# Crypto, Encoding & HTTP Client
+hmac = "0.13"
+sha2 = "0.11"
+hex = "0.4"
+subtle = "2.6"
+base64 = "0.23"
+reqwest = { version = "0.13", features = ["json", "rustls", "stream"] }
+url = "2"
+
+# QR, Image & CSV
+qrcode = "0.15"
+image = "0.25"
+csv = "1.4"
+
+# Time, IDs & Async Runtime
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+uuid = { version = "1", features = ["v4", "serde"] }
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+bytes = "1"
+async-trait = "0.1"
+
+# Serialization, CLI, Logging & Errors
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive", "env"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+thiserror = "2"

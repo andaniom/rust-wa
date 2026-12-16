@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  --bg-canvas: #F6F4EF;
+  --bg-chrome: #ECE8DF;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F1EEE7;
+  --bg-hover: #EAE6DC;
+
+  --border-hairline: #DBD6CA;
+  --border-strong: #C6BFB0;
+
+  --ink-primary: #161A18;
+  --ink-secondary: #545C58;
+  --ink-muted: #737B76;
+
+  --pine-600: #115E46;
+  --pine-700: #0D4A37;
+  --pine-800: #093829;
+  --pine-soft: #E6F2ED;
+  --pine-border: #B7DFC7;
+
+  --ok-text: #146C43;
+  --ok-bg: #E6F4EC;
+  --ok-border: #B7DFC7;
+
+  --warn-text: #9A5B04;
+  --warn-bg: #FEF4E1;
+  --warn-border: #F4D59B;
+
+  --danger-text: #B42318;
+  --danger-bg: #FEECEB;
+  --danger-border: #F6C1BC;
+
+  --info-text: #1D4E89;
+  --info-bg: #EBF3FC;
+  --info-border: #C2D9F4;
+
+  --selection-bg: #D5ECE1;
+  --selection-ink: #093829;
+  --focus-ring: rgba(17, 94, 70, 0.35);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family:
+      "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    caret-color: var(--pine-600);
+    text-underline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-ink);
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family:
+      "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--pine-600);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-data {
+  font-family:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+}
+
+.surface-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+}
+
+.btn-primary {
+  background-color: var(--pine-600);
+  color: #FFFFFF;
+  border: 1px solid var(--pine-700);
+  border-radius: 6px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--pine-700);
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--pine-800);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+  border-radius: 6px;
+  transition: background-color 150ms ease;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #FCD9D6;
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.field-control {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field-control::placeholder {
+  color: var(--ink-muted);
+}
+
+.field-control:focus {
+  outline: none;
+  border-color: var(--pine-600);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.popover-shadow {
+  box-shadow: 0 8px 24px -4px rgba(22, 26, 24, 0.12);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(115, 123, 118, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(84, 92, 88, 0.55);
+}
