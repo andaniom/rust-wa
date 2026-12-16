@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run check && npm run build
 
 # Stage 2: Build Rust binary (embeds frontend/dist via rust-embed)
-FROM rust:1.95-bookworm AS rust-builder
+FROM rust:1.100-bookworm AS rust-builder
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY crates/ ./crates/
