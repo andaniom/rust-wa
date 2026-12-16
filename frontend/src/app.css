@@ -41,6 +41,53 @@
   --selection-bg: #D5ECE1;
   --selection-ink: #093829;
   --focus-ring: rgba(17, 94, 70, 0.35);
+  --danger-hover-bg: #FCD9D6;
+  --shadow-popover: 0 8px 24px -4px rgba(22, 26, 24, 0.12);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #111412;
+  --bg-chrome: #171B18;
+  --bg-surface: #1D221E;
+  --bg-inset: #151916;
+  --bg-hover: #252B27;
+
+  --border-hairline: #2C332E;
+  --border-strong: #3B443E;
+
+  --ink-primary: #ECEEEB;
+  --ink-secondary: #B4BCB7;
+  --ink-muted: #88918C;
+
+  --pine-600: #1D8A67;
+  --pine-700: #177254;
+  --pine-800: #125B43;
+  --pine-soft: #162E25;
+  --pine-border: #285644;
+
+  --ok-text: #6EE7B7;
+  --ok-bg: #132A21;
+  --ok-border: #24523F;
+
+  --warn-text: #FCD34D;
+  --warn-bg: #2B2212;
+  --warn-border: #59451C;
+
+  --danger-text: #FCA5A5;
+  --danger-bg: #2E1717;
+  --danger-border: #5E2929;
+
+  --info-text: #93C5FD;
+  --info-bg: #162336;
+  --info-border: #284166;
+
+  --selection-bg: #1E4D3B;
+  --selection-ink: #E6F4EC;
+  --focus-ring: rgba(29, 138, 103, 0.4);
+  --danger-hover-bg: #3D1E1E;
+  --shadow-popover: 0 10px 28px -4px rgba(0, 0, 0, 0.5);
 }
 
 @layer base {
@@ -148,7 +195,7 @@
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #FCD9D6;
+  background-color: var(--danger-hover-bg);
 }
 
 .btn-danger:disabled {
@@ -175,7 +222,7 @@
 }
 
 .popover-shadow {
-  box-shadow: 0 8px 24px -4px rgba(22, 26, 24, 0.12);
+  box-shadow: var(--shadow-popover);
 }
 
 ::-webkit-scrollbar {

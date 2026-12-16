@@ -2,7 +2,19 @@ import { api } from './api';
 import type { AppInfo, DeviceInfo, HealthInfo, NavTab, ToastItem, WsEnvelope } from './types';
 
 const ACTIVE_DEVICE_STORAGE_KEY = 'rustwa.activeDeviceId';
+const THEME_STORAGE_KEY = 'rustwa.theme';
 const VALID_TABS: NavTab[] = ['devices', 'chats', 'send', 'groups', 'blast', 'webhooks'];
+
+export type ThemeMode = 'light' | 'dark';
+
+function readInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  const attr = document.documentElement.dataset.theme;
+  if (attr === 'dark' || attr === 'light') return attr;
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
 export type WsConnectionState = 'connected' | 'connecting' | 'disconnected';
 type WsListener = (event: WsEnvelope) => void;
@@ -15,6 +27,7 @@ function readTabFromHash(): NavTab {
 
 function createStore() {
   let activeTab = $state<NavTab>(readTabFromHash());
+  let theme = $state<ThemeMode>(readInitialTheme());
   let mobileNavOpen = $state(false);
   let devices = $state<DeviceInfo[]>([]);
   let devicesLoading = $state(false);
@@ -74,6 +87,20 @@ function createStore() {
 
   function setMobileNavOpen(open: boolean) {
     mobileNavOpen = open;
+  }
+
+  function setTheme(next: ThemeMode) {
+    theme = next;
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = next;
+    }
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    }
+  }
+
+  function toggleTheme() {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   }
 
   function clearWsEvents() {
@@ -301,6 +328,9 @@ function createStore() {
     get activeTab() {
       return activeTab;
     },
+    get theme() {
+      return theme;
+    },
     get mobileNavOpen() {
       return mobileNavOpen;
     },
@@ -332,6 +362,8 @@ function createStore() {
       return toasts;
     },
     setTab,
+    setTheme,
+    toggleTheme,
     setMobileNavOpen,
     clearWsEvents,
     selectDevice,

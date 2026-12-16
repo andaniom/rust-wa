@@ -188,6 +188,17 @@
 
     <button
       type="button"
+      onclick={() => appStore.toggleTheme()}
+      title={appStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={appStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      class="p-1.5 rounded-md border hover:bg-[var(--bg-hover)] transition-colors"
+      style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);"
+    >
+      <Icon name={appStore.theme === 'dark' ? 'sun' : 'moon'} class="w-4 h-4" />
+    </button>
+
+    <button
+      type="button"
       onclick={() => {
         void appStore.loadAppInfo();
         void appStore.loadDevices();
