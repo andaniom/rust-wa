@@ -387,14 +387,12 @@
   });
 </script>
 
-<div class="space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="page-shell space-y-5">
+  <header class="page-header">
     <div>
-      <h1 class="text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
-        Live Inbox &amp; Message Inspector
-      </h1>
-      <p class="text-[13px] text-[var(--ink-secondary)] mt-0.5">
-        Inspect SQLite-persisted threads, run disappearing timer policies, and dispatch replies or media.
+      <h1>Live Inbox &amp; Threads</h1>
+      <p>
+        Inspect persisted conversations, manage disappearing timers, and send replies or media.
       </p>
     </div>
     <button
@@ -406,7 +404,7 @@
       <Icon name="refresh" class={`w-3.5 h-3.5 ${chatsLoading ? 'animate-spin' : ''}`} />
       Refresh Threads
     </button>
-  </div>
+  </header>
 
   {#if !appStore.activeDeviceId}
     <div class="surface-card p-10 text-center space-y-2">
@@ -416,13 +414,14 @@
       </p>
     </div>
   {:else}
-    <div class="surface-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-11.5rem)] min-h-[540px]">
-      <!-- Thread Master List -->
+    <!-- Golden Ratio Inbox (38.2% Thread List / 61.8% Timeline) -->
+    <div class="surface-card overflow-hidden golden-split !items-stretch !gap-0 h-[calc(100dvh-14.5rem)] min-h-[420px] lg:h-[calc(100dvh-11.5rem)] lg:min-h-[500px]">
+      <!-- Thread Master List (38.2%) -->
       <div
-        class={`${mobileShowThread ? 'hidden lg:flex' : 'flex'} lg:col-span-4 border-r flex-col min-h-0`}
+        class={`${mobileShowThread ? 'hidden lg:flex' : 'flex'} lg:border-r flex-col h-full min-h-0`}
         style="border-color: var(--border-hairline);"
       >
-        <div class="p-3 border-b space-y-2.5" style="border-color: var(--border-hairline);">
+        <div class="p-3.5 border-b space-y-3 shrink-0" style="border-color: var(--border-hairline);">
           <div class="relative">
             <Icon name="search" class="w-4 h-4 text-[var(--ink-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
@@ -434,28 +433,51 @@
             />
           </div>
 
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-medium text-[var(--ink-secondary)] tabular-nums">
-              {showArchived ? 'Archived' : 'Active'} Threads ({chats.length})
-            </span>
-            <button
-              type="button"
-              onclick={() => {
-                showArchived = !showArchived;
-                void loadChats();
-              }}
-              class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium"
-              style={showArchived
-                ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-700);'
-                : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);'}
+          <div class="flex items-center justify-between gap-2">
+            <div
+              class="inline-flex p-0.5 rounded-md border"
+              style="background-color: var(--bg-inset); border-color: var(--border-hairline);"
             >
-              <Icon name="archive" class="w-3 h-3" />
-              Archived
-            </button>
+              <button
+                type="button"
+                onclick={() => {
+                  if (showArchived) {
+                    showArchived = false;
+                    void loadChats();
+                  }
+                }}
+                class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors hover:text-[var(--ink-primary)]"
+                style={!showArchived
+                  ? 'background-color: var(--bg-surface); color: var(--ink-primary); border: 1px solid var(--border-hairline); font-weight: 600;'
+                  : 'color: var(--ink-secondary); border: 1px solid transparent;'}
+              >
+                Active
+              </button>
+              <button
+                type="button"
+                onclick={() => {
+                  if (!showArchived) {
+                    showArchived = true;
+                    void loadChats();
+                  }
+                }}
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition-colors hover:text-[var(--ink-primary)]"
+                style={showArchived
+                  ? 'background-color: var(--bg-surface); color: var(--ink-primary); border: 1px solid var(--border-hairline); font-weight: 600;'
+                  : 'color: var(--ink-secondary); border: 1px solid transparent;'}
+              >
+                <Icon name="archive" class="w-3 h-3" />
+                Archived
+              </button>
+            </div>
+
+            <span class="text-[11px] text-[var(--ink-muted)] tabular-nums">
+              {chats.length} {chats.length === 1 ? 'thread' : 'threads'}
+            </span>
           </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+        <div class="flex-1 min-h-0 overflow-y-auto">
           {#if chats.length === 0}
             <div class="p-8 text-center text-xs text-[var(--ink-secondary)]">
               {chatsLoading ? 'Loading threads...' : 'No threads match the current filter.'}
@@ -469,10 +491,14 @@
                   selectedChat = chat;
                   mobileShowThread = true;
                 }}
-                class="w-full px-3.5 py-3 text-left transition-colors flex items-start justify-between gap-2"
+                class={`w-full px-4 py-3 text-left transition-colors flex items-start justify-between gap-2.5 border ${
+                  isSelected
+                    ? 'bg-[var(--pine-soft)]'
+                    : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] border-x-0 border-t-0 last:border-b-0'
+                }`}
                 style={isSelected
-                  ? 'background-color: var(--pine-soft);'
-                  : 'background-color: var(--bg-surface);'}
+                  ? 'border-color: var(--pine-accent);'
+                  : 'border-color: var(--border-hairline);'}
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
@@ -480,24 +506,30 @@
                       {chat.name || shortJid(chat.jid)}
                     </span>
                     {#if chat.pinned}
-                      <Icon name="pin" class="w-3 h-3 text-[var(--pine-600)] shrink-0" />
+                      <Icon name="pin" class="w-3 h-3 text-[var(--pine-ink)] shrink-0" />
                     {/if}
                     {#if chat.ephemeral_expiration > 0}
                       <Icon name="clock" class="w-3 h-3 text-[var(--ink-secondary)] shrink-0" />
                     {/if}
                   </div>
-                  <div class="text-[11px] mono-data text-[var(--ink-muted)] truncate mt-0.5">
+                  <div
+                    class="text-[11px] mono-data truncate mt-0.5"
+                    style={`color: ${isSelected ? 'var(--ink-secondary)' : 'var(--ink-muted)'};`}
+                  >
                     {chat.jid}
                   </div>
                 </div>
 
                 <div class="flex flex-col items-end gap-1.5 shrink-0">
-                  <span class="text-[11px] mono-data text-[var(--ink-muted)]">
+                  <span
+                    class="text-[11px] mono-data"
+                    style={`color: ${isSelected ? 'var(--ink-secondary)' : 'var(--ink-muted)'};`}
+                  >
                     {formatShortTime(chat.last_message_time)}
                   </span>
                   {#if chat.unread_count > 0}
                     <span
-                      class="px-1.5 py-0.2 rounded-full text-[11px] font-semibold text-white mono-data"
+                      class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold text-white mono-data leading-none"
                       style="background-color: var(--pine-600);"
                     >
                       {chat.unread_count}
@@ -510,14 +542,14 @@
         </div>
       </div>
 
-      <!-- Detail Message Timeline -->
+      <!-- Detail Message Timeline (61.8%) -->
       <div
-        class={`${mobileShowThread ? 'flex' : 'hidden lg:flex'} lg:col-span-8 flex-col min-h-0`}
+        class={`${mobileShowThread ? 'flex' : 'hidden lg:flex'} flex-col h-full min-h-0`}
         style="background-color: var(--bg-canvas);"
       >
         {#if !selectedChat}
           <div class="flex-1 flex flex-col items-center justify-center text-center p-8">
-            <Icon name="chats" class="w-8 h-8 mb-2 text-[var(--ink-muted)]" />
+            <Icon name="chats" class="w-8 h-8 mb-2.5 text-[var(--ink-muted)]" />
             <p class="text-sm font-semibold text-[var(--ink-primary)]">Select a conversation thread</p>
             <p class="text-xs text-[var(--ink-secondary)] mt-1">
               Messages are stored in SQLite and updated live via <span class="mono-data">/ws</span>.
@@ -527,15 +559,15 @@
           {@const chat = selectedChat}
           <!-- Thread Header -->
           <div
-            class="px-4 py-3 border-b space-y-2.5"
+            class="px-4 py-3 border-b space-y-2.5 shrink-0"
             style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
           >
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex items-center gap-2 min-w-0">
                 <button
                   type="button"
                   onclick={() => (mobileShowThread = false)}
-                  class="lg:hidden p-1 rounded-md border text-[var(--ink-primary)]"
+                  class="lg:hidden min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md border text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors shrink-0"
                   style="border-color: var(--border-strong);"
                   aria-label="Back to thread list"
                 >
@@ -548,12 +580,12 @@
                   <div class="flex items-center gap-2 text-[11px] mono-data text-[var(--ink-secondary)] truncate">
                     <span class="truncate">{chat.jid}</span>
                     {#if chatPresenceByChat[chat.jid]}
-                      <span style="color: var(--pine-600);">
-                        · {chatPresenceByChat[chat.jid].media === 'audio' ? 'recording audio...' : 'typing...'}
+                      <span style="color: var(--ok-text);">
+                        &middot; {chatPresenceByChat[chat.jid].media === 'audio' ? 'recording audio...' : 'typing...'}
                       </span>
                     {:else if presenceByJid[chat.jid]}
                       <span style={presenceByJid[chat.jid].unavailable ? 'color: var(--ink-muted);' : 'color: var(--ok-text);'}>
-                        · {presenceByJid[chat.jid].unavailable
+                        &middot; {presenceByJid[chat.jid].unavailable
                           ? presenceByJid[chat.jid].last_seen
                             ? `last seen ${formatShortTime(presenceByJid[chat.jid].last_seen)}`
                             : 'offline'
@@ -571,13 +603,13 @@
                   value={String(chat.ephemeral_expiration || 0)}
                   onchange={(e) =>
                     void handleDisappearingChange(chat, (e.currentTarget as HTMLSelectElement).value)}
-                  class="px-2 py-1 text-xs field-control"
+                  class="pl-2.5 pr-7 py-1 text-xs field-control"
                   title="Disappearing messages timer"
                 >
-                  <option value="0">Disappearing: Off</option>
-                  <option value="86400">Disappearing: 24h</option>
-                  <option value="604800">Disappearing: 7d</option>
-                  <option value="7776000">Disappearing: 90d</option>
+                  <option value="0">Timer: Off</option>
+                  <option value="86400">Timer: 24h</option>
+                  <option value="604800">Timer: 7d</option>
+                  <option value="7776000">Timer: 90d</option>
                 </select>
 
                 <button
@@ -601,9 +633,9 @@
                       chat.pinned ? 'Thread unpinned' : 'Thread pinned',
                       false,
                     )}
-                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors hover:bg-[var(--bg-hover)]"
                   style={chat.pinned
-                    ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-700);'
+                    ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-ink);'
                     : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);'}
                 >
                   <Icon name="pin" class="w-3.5 h-3.5" />
@@ -641,7 +673,7 @@
                   class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium btn-secondary"
                 >
                   <Icon name="refresh" class="w-3.5 h-3.5" />
-                  Backfill History
+                  Backfill
                 </button>
               </div>
             </div>
@@ -665,9 +697,9 @@
                   mediaOnly = !mediaOnly;
                   void loadMessages();
                 }}
-                class="px-2.5 py-1 rounded-md border text-xs font-medium"
+                class="px-2.5 py-1 rounded-md border text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
                 style={mediaOnly
-                  ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-700);'
+                  ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-ink);'
                   : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);'}
               >
                 Media Only
@@ -676,7 +708,7 @@
           </div>
 
           <!-- Messages Scroll Area -->
-          <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
             {#if messagesLoading && messages.length === 0}
               <div class="text-center text-xs text-[var(--ink-secondary)] py-8">Loading messages...</div>
             {:else if messages.length === 0}
@@ -699,7 +731,7 @@
                     <div class="flex items-center justify-between gap-3 mb-1">
                       <span
                         class="text-xs font-semibold truncate"
-                        style={msg.is_from_me ? 'color: var(--pine-800);' : 'color: var(--pine-700);'}
+                        style={msg.is_from_me ? 'color: var(--pine-ink);' : 'color: var(--ink-primary);'}
                       >
                         {msg.is_from_me ? 'You' : msg.sender_name || shortJid(msg.sender)}
                       </span>
@@ -715,7 +747,7 @@
                               }}
                               title="Reply"
                               aria-label="Reply to message"
-                              class="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--ink-secondary)]"
+                              class="min-w-[36px] min-h-[36px] lg:min-w-0 lg:min-h-0 lg:p-1 inline-flex items-center justify-center rounded hover:bg-[var(--bg-hover)] text-[var(--ink-secondary)]"
                             >
                               <Icon name="reply" class="w-3.5 h-3.5" />
                             </button>
@@ -725,7 +757,7 @@
                                 (reactTargetId = reactTargetId === msg.id ? null : msg.id)}
                               title="React"
                               aria-label="React to message"
-                              class="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--ink-secondary)]"
+                              class="min-w-[36px] min-h-[36px] lg:min-w-0 lg:min-h-0 lg:p-1 inline-flex items-center justify-center rounded hover:bg-[var(--bg-hover)] text-[var(--ink-secondary)]"
                             >
                               <Icon name="smile" class="w-3.5 h-3.5" />
                             </button>
@@ -738,7 +770,7 @@
                             title="Message actions"
                             aria-label="Open message actions"
                             aria-expanded={openActionMsgId === msg.id}
-                            class="p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--ink-secondary)]"
+                            class="min-w-[36px] min-h-[36px] lg:min-w-0 lg:min-h-0 lg:p-1 inline-flex items-center justify-center rounded hover:bg-[var(--bg-hover)] text-[var(--ink-secondary)]"
                           >
                             <Icon name="more" class="w-3.5 h-3.5" />
                           </button>
@@ -746,7 +778,7 @@
                       {/if}
                     </div>
 
-                    <!-- Quoted Reply Preview (1px hairline, no thick side border) -->
+                    <!-- Quoted Reply Preview -->
                     {#if quote}
                       <div
                         class="mb-2 px-2.5 py-1.5 rounded-md border text-xs flex items-center gap-1.5"
@@ -797,7 +829,7 @@
                     <div class="mt-1.5 flex items-center justify-end gap-1.5 text-[11px] text-[var(--ink-secondary)]">
                       {#if msg.edits && msg.edits.length > 0}
                         <span
-                          class="px-1.5 py-0.2 rounded border text-[10px]"
+                          class="px-1.5 py-0.5 rounded border text-[10px] leading-none"
                           style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
                         >
                           Edited
@@ -807,14 +839,14 @@
                         <Icon name="star" class="w-3 h-3 text-[var(--warn-text)]" />
                       {/if}
                       {#if msg.is_pinned}
-                        <Icon name="pin" class="w-3 h-3 text-[var(--pine-600)]" />
+                        <Icon name="pin" class="w-3 h-3 text-[var(--pine-ink)]" />
                       {/if}
                       <span class="mono-data">{formatShortTime(msg.timestamp)}</span>
                       {#if msg.is_from_me && !msg.is_revoked}
                         {@const ackState = ackMap[msg.id] ?? ''}
                         {#if ackState === 'read' || ackState === 'played'}
                           <span title={`Status: ${ackState}`}>
-                            <Icon name="check-double" class="w-3.5 h-3.5 text-[var(--pine-600)]" />
+                            <Icon name="check-double" class="w-3.5 h-3.5 text-[var(--ok-text)]" />
                           </span>
                         {:else if ackState === 'delivered' || ackState === 'delivery'}
                           <span title={`Status: ${ackState}`}>
@@ -826,7 +858,7 @@
                           </span>
                         {:else}
                           <span title="Sent (pending delivery ack)">
-                            <Icon name="check" class="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                            <Icon name="check" class="w-3.5 h-3.5 text-[var(--ink-secondary)]" />
                           </span>
                         {/if}
                       {/if}
@@ -1006,7 +1038,7 @@
                           <button
                             type="button"
                             onclick={() => void handleReact(msg, choice.value)}
-                            class="px-2 py-1 rounded border text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+                            class="px-2 py-1 rounded border text-[11px] font-medium hover:bg-[var(--bg-hover)] text-[var(--ink-primary)]"
                             style="background-color: var(--bg-surface); border-color: var(--border-strong);"
                           >
                             {choice.value} {choice.label}
@@ -1020,7 +1052,7 @@
                     <div class="flex flex-wrap gap-1 mt-1 px-1">
                       {#each msg.reactions as r, rIdx (`${r.reactor_jid}-${r.emoji}-${rIdx}`)}
                         <span
-                          class="px-1.5 py-0.5 rounded-full border text-xs"
+                          class="px-1.5 py-0.5 rounded-full border text-xs text-[var(--ink-primary)]"
                           style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
                         >
                           {r.emoji}
@@ -1036,7 +1068,7 @@
           <!-- Inline Composer -->
           <form
             onsubmit={handleSend}
-            class="p-3 border-t space-y-2"
+            class="p-3 sm:p-3.5 border-t space-y-2 shrink-0 min-w-0"
             style="background-color: var(--bg-surface); border-color: var(--border-hairline);"
           >
             {#if replyTarget || editTarget}
@@ -1069,7 +1101,7 @@
             {#if mediaFile}
               <div
                 class="flex items-center justify-between px-3 py-1.5 rounded-md border text-xs"
-                style="background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-800);"
+                style="background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--ink-primary);"
               >
                 <span class="truncate">
                   <strong class="uppercase">{mediaKind}:</strong> {mediaFile.name} ({formatBytes(mediaFile.size)})
@@ -1080,7 +1112,7 @@
                     mediaFile = null;
                     if (fileInputEl) fileInputEl.value = '';
                   }}
-                  class="ml-2"
+                  class="ml-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   aria-label="Remove attachment"
                 >
                   <Icon name="x" class="w-3.5 h-3.5" />
@@ -1088,10 +1120,10 @@
               </div>
             {/if}
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <select
                 bind:value={mediaKind}
-                class="px-2 py-2 text-xs field-control"
+                class="pl-2 pr-7 py-2 text-xs field-control shrink-0"
                 aria-label="Attachment type"
               >
                 <option value="image">Image</option>
@@ -1111,7 +1143,7 @@
               <button
                 type="button"
                 onclick={() => fileInputEl?.click()}
-                class="p-2 btn-secondary"
+                class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-2 btn-secondary shrink-0"
                 title="Attach media file"
                 aria-label="Attach media file"
               >
@@ -1122,13 +1154,13 @@
                 type="text"
                 bind:value={draftText}
                 placeholder={mediaFile ? 'Optional caption...' : `Write a message to ${chat.name || shortJid(chat.jid)}...`}
-                class="flex-1 px-3 py-2 text-[13px] field-control"
+                class="flex-1 min-w-0 px-2.5 sm:px-3 py-2 text-[13px] field-control"
               />
 
               <button
                 type="submit"
                 disabled={sending || (!draftText.trim() && !mediaFile)}
-                class="px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 btn-primary"
+                class="px-3 sm:px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 btn-primary shrink-0"
               >
                 <Icon name="send" class="w-3.5 h-3.5" />
                 {sending ? 'Sending...' : editTarget ? 'Save' : 'Send'}
@@ -1146,7 +1178,8 @@
     <button
       type="button"
       onclick={() => (forwardTarget = null)}
-      class="fixed inset-0 bg-[#161A18]/45 cursor-default"
+      class="fixed inset-0 cursor-default"
+      style="background-color: rgba(17, 20, 18, 0.55);"
       aria-label="Close forward modal"
     ></button>
     <div
@@ -1172,7 +1205,7 @@
             <input
               type="checkbox"
               bind:checked={forwardForceReupload}
-              class="rounded accent-[#115E46]"
+              class="rounded accent-[var(--pine-accent)]"
             />
             Force re-upload media bytes
           </label>
@@ -1199,7 +1232,8 @@
     <button
       type="button"
       onclick={() => (mediaPreview = null)}
-      class="fixed inset-0 bg-[#161A18]/55 cursor-default"
+      class="fixed inset-0 cursor-default"
+      style="background-color: rgba(17, 20, 18, 0.6);"
       aria-label="Close media preview"
     ></button>
     <div

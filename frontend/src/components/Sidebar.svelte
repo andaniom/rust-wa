@@ -9,7 +9,7 @@
     { id: 'send', label: 'Send Studio', icon: 'send' },
     { id: 'groups', label: 'Groups & Directory', icon: 'groups' },
     { id: 'blast', label: 'Blast & Schedules', icon: 'blast' },
-    { id: 'webhooks', label: 'Webhooks & Stream', icon: 'webhooks' },
+    { id: 'webhooks', label: 'Webhooks & Stream', icon: 'activity' },
   ];
 
   $effect(() => {
@@ -48,7 +48,7 @@
         <button
           type="button"
           onclick={() => appStore.setMobileNavOpen(false)}
-          class="p-1 rounded-md text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
+          class="w-9 h-9 flex items-center justify-center rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors shrink-0"
           aria-label="Close navigation menu"
         >
           <Icon name="x" class="w-4 h-4" />
@@ -57,16 +57,20 @@
     </div>
 
     <!-- Primary Navigation -->
-    <nav class="flex-1 px-2.5 py-3 space-y-1 overflow-y-auto" aria-label="Primary Navigation">
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Primary Navigation">
       {#each navItems as item (item.id)}
         {@const active = appStore.activeTab === item.id}
         <button
           type="button"
           onclick={() => appStore.setTab(item.id)}
           aria-current={active ? 'page' : undefined}
-          class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-left text-[13px] transition-colors border"
+          class={`w-full min-h-9 lg:min-h-0 flex items-center gap-2.5 px-3 py-2 rounded-md text-left text-[13px] transition-colors border ${
+            active
+              ? ''
+              : 'hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
+          }`}
           style={active
-            ? 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--pine-600); font-weight: 600;'
+            ? 'background-color: var(--bg-surface); border-color: var(--pine-border); color: var(--pine-ink); font-weight: 600;'
             : 'background-color: transparent; border-color: transparent; color: var(--ink-secondary); font-weight: 500;'}
         >
           <Icon
@@ -76,22 +80,27 @@
           <span class="truncate flex-1">{item.label}</span>
           {#if item.id === 'devices' && appStore.devices.length > 0}
             <span
-              class="px-1.5 py-0.2 rounded-full text-[11px] mono-data font-medium"
+              class="px-1.5 py-0.5 rounded-full text-[11px] leading-none mono-data font-medium"
               style={active
-                ? 'background-color: var(--pine-soft); color: var(--pine-700);'
+                ? 'background-color: var(--pine-soft); color: var(--pine-ink);'
                 : 'background-color: var(--bg-hover); color: var(--ink-secondary);'}
             >
               {appStore.devices.length}
             </span>
           {:else if item.id === 'webhooks' && appStore.wsEvents.length > 0}
             <span
-              class="px-1.5 py-0.2 rounded-full text-[11px] mono-data font-medium"
+              class="px-1.5 py-0.5 rounded-full text-[11px] leading-none mono-data font-medium"
               style={active
-                ? 'background-color: var(--pine-soft); color: var(--pine-700);'
+                ? 'background-color: var(--pine-soft); color: var(--pine-ink);'
                 : 'background-color: var(--bg-hover); color: var(--ink-secondary);'}
             >
               {appStore.wsEvents.length}
             </span>
+          {:else if active}
+            <span
+              class="w-1.5 h-1.5 rounded-full shrink-0"
+              style="background-color: var(--pine-accent);"
+            ></span>
           {/if}
         </button>
       {/each}
@@ -128,11 +137,11 @@
       </a>
 
       <div
-        class="pt-2 mt-1 border-t px-2.5 flex items-center justify-between text-[11px] mono-data"
+        class="pt-2 mt-1 border-t px-2.5 flex items-center justify-between gap-2 text-[11px] mono-data"
         style="border-color: var(--border-hairline); color: var(--ink-muted);"
       >
-        <span>{appStore.appInfo?.version ? `v${appStore.appInfo.version}` : 'gateway'}</span>
-        <span style="color: var(--pine-600);">
+        <span class="shrink-0">{appStore.appInfo?.version ? `v${appStore.appInfo.version}` : 'gateway'}</span>
+        <span class="truncate" style="color: var(--pine-ink);">
           {appStore.activeDeviceId ? appStore.activeDeviceId : 'no-slot'}
         </span>
       </div>
@@ -153,16 +162,19 @@
   <div class="fixed inset-0 z-50 lg:hidden flex">
     <button
       type="button"
-      class="fixed inset-0 bg-[#161A18]/40 cursor-default"
+      class="fixed inset-0 cursor-default"
+      style="background-color: rgba(17, 20, 18, 0.48);"
       onclick={() => appStore.setMobileNavOpen(false)}
       aria-label="Close navigation backdrop"
     ></button>
-    <aside
+    <div
+      role="dialog"
+      aria-modal="true"
       class="relative z-10 w-[232px] max-w-[85vw] h-full border-r flex flex-col popover-shadow"
       style="background-color: var(--bg-chrome); border-color: var(--border-hairline);"
       aria-label="Mobile Navigation"
     >
       {@render railContent(true)}
-    </aside>
+    </div>
   </div>
 {/if}

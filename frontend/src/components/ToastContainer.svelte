@@ -4,7 +4,7 @@
 </script>
 
 {#if appStore.toasts.length > 0}
-  <div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+  <div class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
     {#each appStore.toasts as toast (toast.id)}
       <div
         role="status"
@@ -24,7 +24,7 @@
               ? 'var(--ok-text)'
               : toast.kind === 'error'
                 ? 'var(--danger-text)'
-                : 'var(--pine-600)'
+                : 'var(--pine-ink)'
           };`}
         >
           <Icon
@@ -41,7 +41,7 @@
         <button
           type="button"
           onclick={() => appStore.dismissToast(toast.id)}
-          class="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] p-0.5 rounded"
+          class="w-7 h-7 flex items-center justify-center shrink-0 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] rounded-md transition-colors"
           aria-label="Dismiss notification"
         >
           <Icon name="x" class="w-3.5 h-3.5" />

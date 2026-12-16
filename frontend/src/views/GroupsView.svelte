@@ -17,7 +17,8 @@
     UserInfoResult,
   } from '../lib/types';
 
-  let subTab = $state<'groups' | 'directory'>('groups');
+  let subTab = $state<'groups' | 'directory' | 'newsletters'>('groups');
+  let groupInspectorTab = $state<'roster' | 'settings' | 'requests'>('roster');
 
   // Groups state
   let groups = $state<GroupInfo[]>([]);
@@ -479,11 +480,14 @@
 
   let lastLoadedDeviceId = '';
   let lastLoadedDirectoryKey = '';
+  let lastLoadedNewslettersKey = '';
 
   $effect(() => {
     const devId = appStore.activeDeviceId ?? '';
     if (devId !== lastLoadedDeviceId) {
       lastLoadedDeviceId = devId;
+      lastLoadedDirectoryKey = '';
+      lastLoadedNewslettersKey = '';
       selectedGroup = null;
       selectedNewsletter = null;
       nlMessages = [];
@@ -503,61 +507,84 @@
         lastLoadedDirectoryKey = key;
         void loadContactsDetailed();
         void loadPrivacyAndBlocklist();
+      }
+    } else if (subTab === 'newsletters' && devId) {
+      const key = `${devId}:newsletters`;
+      if (key !== lastLoadedNewslettersKey) {
+        lastLoadedNewslettersKey = key;
         void loadNewsletters();
       }
-    } else if (!devId) {
-      lastLoadedDirectoryKey = '';
     }
   });
 </script>
 
-<div class="space-y-5">
-  <!-- Header & Sub-tab Switcher -->
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="page-shell">
+  <!-- Clean Page Header & Segmented Mode -->
+  <header class="page-header">
     <div>
-      <h1 class="text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
-        Groups, Directory &amp; Channels
-      </h1>
-      <p class="text-[13px] text-[var(--ink-secondary)] mt-0.5">
-        Manage group rosters, join requests, phone checks, detailed contacts, privacy, and newsletters.
+      <h1>Groups, Directory &amp; Newsletters</h1>
+      <p>
+        Administer group rosters and settings, inspect WhatsApp users and privacy, or follow newsletter channels.
       </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
       <div
+        role="tablist"
+        aria-label="Workspace mode"
         class="inline-flex p-1 rounded-md border"
         style="background-color: var(--bg-inset); border-color: var(--border-hairline);"
       >
-        <button
-          type="button"
-          onclick={() => (subTab = 'groups')}
-          class="px-3 py-1 rounded text-xs font-medium transition-colors"
-          style={subTab === 'groups'
-            ? 'background-color: var(--bg-surface); color: var(--pine-600); border: 1px solid var(--border-hairline); font-weight: 600;'
-            : 'color: var(--ink-secondary); border: 1px solid transparent;'}
-        >
-          Groups &amp; Roster
-        </button>
-        <button
-          type="button"
-          onclick={() => (subTab = 'directory')}
-          class="px-3 py-1 rounded text-xs font-medium transition-colors"
-          style={subTab === 'directory'
-            ? 'background-color: var(--bg-surface); color: var(--pine-600); border: 1px solid var(--border-hairline); font-weight: 600;'
-            : 'color: var(--ink-secondary); border: 1px solid transparent;'}
-        >
-          Directory &amp; Channels
-        </button>
+        {#each [
+          { id: 'groups', label: 'Groups' },
+          { id: 'directory', label: 'Directory & Contacts' },
+          { id: 'newsletters', label: 'Newsletters' },
+        ] as mode (mode.id)}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === mode.id}
+            onclick={() => (subTab = mode.id as 'groups' | 'directory' | 'newsletters')}
+            class="px-3 py-1 rounded text-xs font-medium transition-colors"
+            style={subTab === mode.id
+              ? 'background-color: var(--bg-surface); color: var(--pine-ink); border: 1px solid var(--border-hairline); font-weight: 600;'
+              : 'color: var(--ink-secondary); border: 1px solid transparent;'}
+          >
+            {mode.label}
+          </button>
+        {/each}
       </div>
+
+      {#if subTab === 'groups'}
+        <button
+          type="button"
+          onclick={() => (showJoinModal = true)}
+          disabled={!appStore.activeDeviceId}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium btn-secondary"
+        >
+          <Icon name="link" class="w-3.5 h-3.5" />
+          Join / Inspect Link
+        </button>
+        <button
+          type="button"
+          onclick={() => (showCreateModal = true)}
+          disabled={!appStore.activeDeviceId}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold btn-primary"
+        >
+          <Icon name="plus" class="w-3.5 h-3.5" />
+          Create Group
+        </button>
+      {/if}
 
       <button
         type="button"
         onclick={() => {
           if (subTab === 'groups') {
             void loadGroups();
-          } else {
+          } else if (subTab === 'directory') {
             void loadContactsDetailed();
             void loadPrivacyAndBlocklist();
+          } else {
             void loadNewsletters();
           }
         }}
@@ -568,324 +595,208 @@
         Refresh
       </button>
     </div>
-  </div>
+  </header>
 
   {#if !appStore.activeDeviceId}
     <div class="surface-card p-10 text-center space-y-2">
       <h2 class="text-[15px] font-semibold text-[var(--ink-primary)]">No Active Device Selected</h2>
       <p class="text-[13px] text-[var(--ink-secondary)]">
-        Select a paired device slot in the top strip to administer groups, contacts, and channels.
+        Select a paired device slot in the top strip to administer groups, contacts, and newsletters.
       </p>
     </div>
   {:else if subTab === 'groups'}
-    <div class="space-y-4">
-      <!-- Top Group Actions -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onclick={() => (showCreateModal = true)}
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold btn-primary"
-        >
-          <Icon name="plus" class="w-3.5 h-3.5" />
-          Create Group
-        </button>
-        <button
-          type="button"
-          onclick={() => (showJoinModal = true)}
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium btn-secondary"
-        >
-          <Icon name="link" class="w-3.5 h-3.5" />
-          Join / Inspect Invite Link
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Group List -->
-        <div class="lg:col-span-4 surface-card flex flex-col max-h-[72vh]">
-          <div class="p-3 border-b" style="border-color: var(--border-hairline);">
-            <div class="relative">
-              <Icon name="search" class="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                bind:value={search}
-                onkeydown={(e) => e.key === 'Enter' && void loadGroups()}
-                placeholder="Search joined groups..."
-                class="w-full pl-8 pr-3 py-1.5 text-xs field-control"
-              />
-            </div>
-          </div>
-
-          <div class="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
-            {#if groups.length === 0}
-              <div class="p-8 text-center text-xs text-[var(--ink-secondary)]">
-                {loading ? 'Loading groups...' : 'No joined groups found for this slot.'}
-              </div>
-            {:else}
-              {#each groups as group (group.jid)}
-                {@const active = selectedGroup?.jid === group.jid}
-                <button
-                  type="button"
-                  onclick={() => selectGroup(group)}
-                  class="w-full px-4 py-3 text-left transition-colors"
-                  style={active ? 'background-color: var(--pine-soft);' : ''}
-                >
-                  <div class="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
-                    {group.name || group.jid}
-                  </div>
-                  <div class="text-[11px] mono-data text-[var(--ink-muted)] truncate mt-0.5">
-                    {group.jid}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] text-[var(--ink-secondary)] tabular-nums">
-                    <span>{group.participant_count ?? group.participants?.length ?? 0} members</span>
-                    {#if group.is_locked}
-                      <span
-                        class="px-1.5 py-0.2 rounded border"
-                        style="background-color: var(--bg-inset); border-color: var(--border-hairline);"
-                      >
-                        Locked
-                      </span>
-                    {/if}
-                    {#if group.is_announce}
-                      <span
-                        class="px-1.5 py-0.2 rounded border"
-                        style="background-color: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text);"
-                      >
-                        Announce
-                      </span>
-                    {/if}
-                    {#if group.is_ephemeral}
-                      <span
-                        class="px-1.5 py-0.2 rounded border"
-                        style="background-color: var(--bg-inset); border-color: var(--border-hairline);"
-                      >
-                        {disappearingLabel(group.ephemeral_expiration)}
-                      </span>
-                    {/if}
-                  </div>
-                </button>
-              {/each}
-            {/if}
+    <!-- Golden Split: 38.2% Group List | 61.8% Group Inspector -->
+    <div class="golden-split">
+      <!-- Left 38.2%: Group List -->
+      <section class="surface-card flex flex-col max-h-[74vh] overflow-hidden" aria-label="Joined groups">
+        <div class="p-3 border-b" style="border-color: var(--border-hairline);">
+          <div class="relative">
+            <Icon name="search" class="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              bind:value={search}
+              onkeydown={(e) => e.key === 'Enter' && void loadGroups()}
+              placeholder="Search joined groups..."
+              aria-label="Search joined groups"
+              class="w-full pl-8 pr-3 py-1.5 text-xs field-control"
+            />
           </div>
         </div>
 
-        <!-- Group Detail & Roster -->
-        <div class="lg:col-span-8 space-y-4">
-          {#if !selectedGroup}
-            <div class="surface-card p-10 text-center text-xs text-[var(--ink-secondary)]">
-              Select a group from the left list to inspect settings, participants, join requests, and invite links.
+        <div class="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+          {#if groups.length === 0}
+            <div class="p-8 text-center text-xs text-[var(--ink-secondary)]">
+              {loading ? 'Loading groups...' : 'No joined groups found for this slot.'}
             </div>
           {:else}
-            {@const g = selectedGroup}
-            <div class="surface-card p-5 space-y-4">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <h2 class="text-base font-semibold text-[var(--ink-primary)]">{g.name || 'Unnamed Group'}</h2>
-                  <div class="text-xs mono-data text-[var(--ink-secondary)] mt-0.5">
-                    {g.jid} &middot; {g.participant_count ?? participants.length} members
-                    {#if g.is_ephemeral}
-                      &middot; Ephemeral: {disappearingLabel(g.ephemeral_expiration)}
-                    {/if}
-                  </div>
+            {#each groups as group (group.jid)}
+              {@const active = selectedGroup?.jid === group.jid}
+              <button
+                type="button"
+                onclick={() => selectGroup(group)}
+                class="w-full px-4 py-3 text-left transition-colors hover:bg-[var(--bg-hover)]"
+                style={active ? 'background-color: var(--pine-soft);' : ''}
+              >
+                <div class="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
+                  {group.name || group.jid}
                 </div>
-
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick={async () => {
-                      try {
-                        await api.setGroupLocked(appStore.activeDeviceId!, g.jid, !g.is_locked);
-                        appStore.notifySuccess(g.is_locked ? 'Group unlocked' : 'Group locked');
-                        await loadGroups();
-                      } catch (err) {
-                        appStore.notifyError('Toggle failed', err instanceof Error ? err.message : String(err));
-                      }
-                    }}
-                    class="px-2.5 py-1 text-xs font-medium rounded-md border"
-                    style={g.is_locked
-                      ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-700);'
-                      : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);'}
-                  >
-                    Group Lock: {g.is_locked ? 'ON' : 'OFF'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onclick={async () => {
-                      try {
-                        await api.setGroupAnnounce(appStore.activeDeviceId!, g.jid, !g.is_announce);
-                        appStore.notifySuccess('Announcement mode updated');
-                        await loadGroups();
-                      } catch (err) {
-                        appStore.notifyError('Toggle failed', err instanceof Error ? err.message : String(err));
-                      }
-                    }}
-                    class="px-2.5 py-1 text-xs font-medium rounded-md border"
-                    style={g.is_announce
-                      ? 'background-color: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text);'
-                      : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);'}
-                  >
-                    Announce: {g.is_announce ? 'ON' : 'OFF'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onclick={async () => {
-                      try {
-                        await api.leaveGroup(appStore.activeDeviceId!, g.jid);
-                        appStore.notifyInfo('Left group', g.name);
-                        selectedGroup = null;
-                        await loadGroups();
-                      } catch (err) {
-                        appStore.notifyError('Leave failed', err instanceof Error ? err.message : String(err));
-                      }
-                    }}
-                    class="px-2.5 py-1 text-xs font-medium btn-danger"
-                  >
-                    Leave Group
-                  </button>
+                <div
+                  class="text-[11px] mono-data truncate mt-0.5"
+                  style={active ? 'color: var(--ink-secondary);' : 'color: var(--ink-muted);'}
+                >
+                  {group.jid}
                 </div>
-              </div>
-
-              <!-- Subject & Topic Editors -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t" style="border-color: var(--border-hairline);">
-                <div class="flex gap-2">
-                  <input
-                    type="text"
-                    bind:value={editName}
-                    placeholder="Group subject"
-                    class="flex-1 px-3 py-1.5 text-xs field-control"
-                  />
-                  <button
-                    type="button"
-                    onclick={async () => {
-                      try {
-                        await api.setGroupName(appStore.activeDeviceId!, g.jid, editName);
-                        appStore.notifySuccess('Group name updated');
-                        await loadGroups();
-                      } catch (err) {
-                        appStore.notifyError('Update failed', err instanceof Error ? err.message : String(err));
-                      }
-                    }}
-                    class="px-3 py-1.5 text-xs font-medium btn-secondary"
-                  >
-                    Save Name
-                  </button>
-                </div>
-
-                <div class="flex gap-2">
-                  <input
-                    type="text"
-                    bind:value={editTopic}
-                    placeholder="Group description / topic"
-                    class="flex-1 px-3 py-1.5 text-xs field-control"
-                  />
-                  <button
-                    type="button"
-                    onclick={async () => {
-                      try {
-                        await api.setGroupTopic(appStore.activeDeviceId!, g.jid, editTopic);
-                        appStore.notifySuccess('Topic updated');
-                        await loadGroups();
-                      } catch (err) {
-                        appStore.notifyError('Update failed', err instanceof Error ? err.message : String(err));
-                      }
-                    }}
-                    class="px-3 py-1.5 text-xs font-medium btn-secondary"
-                  >
-                    Save Topic
-                  </button>
-                </div>
-              </div>
-
-              <!-- Group Photo -->
-              <div class="surface-inset p-3 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-                  <span class="text-xs font-medium text-[var(--ink-secondary)] shrink-0">Group Photo</span>
-                  <input
-                    bind:this={groupPhotoInputEl}
-                    type="file"
-                    accept="image/*"
-                    onchange={(e) => {
-                      groupPhotoFile = (e.currentTarget as HTMLInputElement).files?.[0] ?? null;
-                    }}
-                    class="text-xs text-[var(--ink-secondary)] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[var(--border-strong)] file:bg-[var(--bg-surface)] file:text-xs"
-                  />
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick={() => void handleSetGroupPhoto(false)}
-                    disabled={groupPhotoSaving || !groupPhotoFile}
-                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
-                  >
-                    {groupPhotoSaving ? 'Saving...' : 'Upload Photo'}
-                  </button>
-                  <button
-                    type="button"
-                    onclick={() => void handleSetGroupPhoto(true)}
-                    disabled={groupPhotoSaving}
-                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
-                  >
-                    Remove Photo
-                  </button>
-                </div>
-              </div>
-
-              <!-- Invite Link -->
-              <div class="surface-inset p-3 flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-medium text-[var(--ink-secondary)]">Invite Link</div>
-                  <div class="text-xs mono-data text-[var(--ink-primary)] truncate">
-                    {inviteLink || 'Click Get Link to fetch invite URL'}
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick={() => void fetchInviteLink(false)}
-                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
-                  >
-                    Get Link
-                  </button>
-                  {#if inviteLink}
-                    <button
-                      type="button"
-                      onclick={async () => {
-                        if (await copyToClipboard(inviteLink)) {
-                          appStore.notifyInfo('Copied invite link');
-                        }
-                      }}
-                      class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px] text-[var(--ink-secondary)] tabular-nums">
+                  <span style={active ? 'color: var(--pine-ink); font-weight: 500;' : ''}>
+                    {group.participant_count ?? group.participants?.length ?? 0} members
+                  </span>
+                  {#if group.is_locked}
+                    <span
+                      class="px-1.5 py-0.5 rounded border"
+                      style="background-color: var(--bg-inset); border-color: var(--border-hairline);"
                     >
-                      Copy
-                    </button>
+                      Locked
+                    </span>
                   {/if}
-                  <button
-                    type="button"
-                    onclick={() => void fetchInviteLink(true)}
-                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
-                  >
-                    Reset
-                  </button>
+                  {#if group.is_announce}
+                    <span
+                      class="px-1.5 py-0.5 rounded border"
+                      style="background-color: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text);"
+                    >
+                      Announce
+                    </span>
+                  {/if}
+                  {#if group.is_ephemeral}
+                    <span
+                      class="px-1.5 py-0.5 rounded border"
+                      style="background-color: var(--bg-inset); border-color: var(--border-hairline);"
+                    >
+                      {disappearingLabel(group.ephemeral_expiration)}
+                    </span>
+                  {/if}
                 </div>
+              </button>
+            {/each}
+          {/if}
+        </div>
+      </section>
+
+      <!-- Right 61.8%: Group Inspector with Sub-Tabs -->
+      <section class="surface-card overflow-hidden" aria-label="Group inspector">
+        {#if !selectedGroup}
+          <div class="p-12 text-center text-xs text-[var(--ink-secondary)]">
+            Select a group from the left list to inspect its roster, settings, photo, invite link, and join requests.
+          </div>
+        {:else}
+          {@const g = selectedGroup}
+          <!-- Inspector Header -->
+          <div class="p-5 border-b space-y-4" style="border-color: var(--border-hairline);">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="text-base font-semibold text-[var(--ink-primary)] truncate">
+                  {g.name || 'Unnamed Group'}
+                </h2>
+                <div class="text-xs mono-data text-[var(--ink-secondary)] mt-0.5">
+                  {g.jid} &middot; {g.participant_count ?? participants.length} members
+                  {#if g.is_ephemeral}
+                    &middot; Ephemeral: {disappearingLabel(g.ephemeral_expiration)}
+                  {/if}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick={async () => {
+                    try {
+                      await api.setGroupLocked(appStore.activeDeviceId!, g.jid, !g.is_locked);
+                      appStore.notifySuccess(g.is_locked ? 'Group unlocked' : 'Group locked');
+                      await loadGroups();
+                    } catch (err) {
+                      appStore.notifyError('Toggle failed', err instanceof Error ? err.message : String(err));
+                    }
+                  }}
+                  class="px-2.5 py-1 text-xs font-medium rounded-md border"
+                  style={g.is_locked
+                    ? 'background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-ink);'
+                    : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);'}
+                >
+                  Lock: {g.is_locked ? 'ON' : 'OFF'}
+                </button>
+
+                <button
+                  type="button"
+                  onclick={async () => {
+                    try {
+                      await api.setGroupAnnounce(appStore.activeDeviceId!, g.jid, !g.is_announce);
+                      appStore.notifySuccess('Announcement mode updated');
+                      await loadGroups();
+                    } catch (err) {
+                      appStore.notifyError('Toggle failed', err instanceof Error ? err.message : String(err));
+                    }
+                  }}
+                  class="px-2.5 py-1 text-xs font-medium rounded-md border"
+                  style={g.is_announce
+                    ? 'background-color: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text);'
+                    : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);'}
+                >
+                  Announce: {g.is_announce ? 'ON' : 'OFF'}
+                </button>
+
+                <button
+                  type="button"
+                  onclick={async () => {
+                    try {
+                      await api.leaveGroup(appStore.activeDeviceId!, g.jid);
+                      appStore.notifyInfo('Left group', g.name);
+                      selectedGroup = null;
+                      await loadGroups();
+                    } catch (err) {
+                      appStore.notifyError('Leave failed', err instanceof Error ? err.message : String(err));
+                    }
+                  }}
+                  class="px-2.5 py-1 text-xs font-medium btn-danger"
+                >
+                  Leave Group
+                </button>
               </div>
             </div>
 
-            <!-- Roster Leadership & Participants -->
-            <div class="surface-card overflow-hidden">
+            <!-- Inspector Sub-Tabs -->
+            <div class="flex items-center gap-5 border-t pt-3 -mb-5" style="border-color: var(--border-hairline);">
+              {#each [
+                { id: 'roster', label: `Roster (${participants.length})` },
+                { id: 'settings', label: 'Settings & Photo' },
+                { id: 'requests', label: `Join Requests (${joinRequests.length})` },
+              ] as tab (tab.id)}
+                <button
+                  type="button"
+                  onclick={() => (groupInspectorTab = tab.id as 'roster' | 'settings' | 'requests')}
+                  class="pb-3 text-xs font-semibold transition-colors tabular-nums"
+                  style={groupInspectorTab === tab.id
+                    ? 'color: var(--pine-ink); border-bottom: 2px solid var(--pine-accent);'
+                    : 'color: var(--ink-secondary); border-bottom: 2px solid transparent;'}
+                >
+                  {tab.label}
+                </button>
+              {/each}
+            </div>
+          </div>
+
+          <!-- Sub-Tab: Roster -->
+          {#if groupInspectorTab === 'roster'}
+            <div>
               <div
-                class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2"
-                style="border-color: var(--border-hairline);"
+                class="px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2"
+                style="border-color: var(--border-hairline); background-color: var(--bg-inset);"
               >
-                <h3 class="text-sm font-semibold text-[var(--ink-primary)]">
-                  Participant Roster ({participants.length})
-                </h3>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
                   <input
                     type="text"
                     bind:value={addPhonesInput}
                     placeholder="Add phones (comma separated)"
-                    class="px-2.5 py-1 text-xs mono-data field-control w-48"
+                    aria-label="Add participant phones"
+                    class="flex-1 min-w-[180px] max-w-xs px-2.5 py-1.5 text-xs mono-data field-control"
                   />
                   <button
                     type="button"
@@ -897,24 +808,26 @@
                           .map((s) => s.trim())
                           .filter(Boolean),
                       )}
-                    class="px-2.5 py-1 text-xs font-semibold btn-primary"
+                    disabled={!addPhonesInput.trim()}
+                    class="px-3 py-1.5 text-xs font-semibold btn-primary"
                   >
                     Add
                   </button>
-                  <button
-                    type="button"
-                    onclick={() => void handleExportCsv()}
-                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium btn-secondary"
-                  >
-                    <Icon name="download" class="w-3.5 h-3.5" />
-                    CSV Export
-                  </button>
                 </div>
+
+                <button
+                  type="button"
+                  onclick={() => void handleExportCsv()}
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium btn-secondary"
+                >
+                  <Icon name="download" class="w-3.5 h-3.5" />
+                  CSV Export
+                </button>
               </div>
 
-              <div class="max-h-72 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+              <div class="max-h-[420px] overflow-y-auto divide-y divide-[var(--border-hairline)]">
                 {#if participants.length === 0}
-                  <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">No participants listed</div>
+                  <div class="p-8 text-center text-xs text-[var(--ink-secondary)]">No participants listed</div>
                 {:else}
                   {#each participants as p (p.jid)}
                     <div class="px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -930,7 +843,7 @@
                         {#if p.is_super_admin}
                           <span
                             class="px-2 py-0.5 rounded-full text-[11px] font-semibold border"
-                            style="background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-700);"
+                            style="background-color: var(--pine-soft); border-color: var(--pine-border); color: var(--pine-ink);"
                           >
                             Super-Admin
                           </span>
@@ -976,24 +889,160 @@
               </div>
             </div>
 
-            <!-- Pending Join Requests -->
-            {#if joinRequests.length > 0}
-              <div class="surface-card overflow-hidden">
-                <div
-                  class="px-5 py-3 border-b flex items-center justify-between"
-                  style="border-color: var(--border-hairline);"
-                >
-                  <h3 class="text-sm font-semibold text-[var(--ink-primary)]">
-                    Pending Join Requests ({joinRequests.length})
-                  </h3>
+          <!-- Sub-Tab: Settings & Photo -->
+          {:else if groupInspectorTab === 'settings'}
+            <div class="p-5 space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label for="edit-group-name" class="block text-xs font-medium text-[var(--ink-secondary)]">
+                    Group Subject
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      id="edit-group-name"
+                      type="text"
+                      bind:value={editName}
+                      placeholder="Group subject"
+                      class="flex-1 px-3 py-1.5 text-xs field-control"
+                    />
+                    <button
+                      type="button"
+                      onclick={async () => {
+                        try {
+                          await api.setGroupName(appStore.activeDeviceId!, g.jid, editName);
+                          appStore.notifySuccess('Group name updated');
+                          await loadGroups();
+                        } catch (err) {
+                          appStore.notifyError('Update failed', err instanceof Error ? err.message : String(err));
+                        }
+                      }}
+                      class="px-3 py-1.5 text-xs font-medium btn-secondary"
+                    >
+                      Save
+                    </button>
+                  </div>
                 </div>
+
+                <div class="space-y-1.5">
+                  <label for="edit-group-topic" class="block text-xs font-medium text-[var(--ink-secondary)]">
+                    Description / Topic
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      id="edit-group-topic"
+                      type="text"
+                      bind:value={editTopic}
+                      placeholder="Group description / topic"
+                      class="flex-1 px-3 py-1.5 text-xs field-control"
+                    />
+                    <button
+                      type="button"
+                      onclick={async () => {
+                        try {
+                          await api.setGroupTopic(appStore.activeDeviceId!, g.jid, editTopic);
+                          appStore.notifySuccess('Topic updated');
+                          await loadGroups();
+                        } catch (err) {
+                          appStore.notifyError('Update failed', err instanceof Error ? err.message : String(err));
+                        }
+                      }}
+                      class="px-3 py-1.5 text-xs font-medium btn-secondary"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group Photo -->
+              <div class="surface-inset p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                  <span class="text-xs font-medium text-[var(--ink-secondary)] shrink-0">Group Photo</span>
+                  <input
+                    bind:this={groupPhotoInputEl}
+                    type="file"
+                    accept="image/*"
+                    onchange={(e) => {
+                      groupPhotoFile = (e.currentTarget as HTMLInputElement).files?.[0] ?? null;
+                    }}
+                    class="text-xs text-[var(--ink-secondary)] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[var(--border-strong)] file:bg-[var(--bg-surface)] file:text-[var(--ink-primary)] file:text-xs"
+                  />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick={() => void handleSetGroupPhoto(false)}
+                    disabled={groupPhotoSaving || !groupPhotoFile}
+                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                  >
+                    {groupPhotoSaving ? 'Saving...' : 'Upload Photo'}
+                  </button>
+                  <button
+                    type="button"
+                    onclick={() => void handleSetGroupPhoto(true)}
+                    disabled={groupPhotoSaving}
+                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                  >
+                    Remove Photo
+                  </button>
+                </div>
+              </div>
+
+              <!-- Invite Link -->
+              <div class="surface-inset p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-medium text-[var(--ink-secondary)]">Invite Link</div>
+                  <div class="text-xs mono-data text-[var(--ink-primary)] truncate mt-0.5">
+                    {inviteLink || 'Click Get Link to fetch invite URL'}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick={() => void fetchInviteLink(false)}
+                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                  >
+                    Get Link
+                  </button>
+                  {#if inviteLink}
+                    <button
+                      type="button"
+                      onclick={async () => {
+                        if (await copyToClipboard(inviteLink)) {
+                          appStore.notifyInfo('Copied invite link');
+                        }
+                      }}
+                      class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                    >
+                      Copy
+                    </button>
+                  {/if}
+                  <button
+                    type="button"
+                    onclick={() => void fetchInviteLink(true)}
+                    class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          <!-- Sub-Tab: Join Requests -->
+          {:else}
+            <div>
+              {#if joinRequests.length === 0}
+                <div class="p-10 text-center text-xs text-[var(--ink-secondary)]">
+                  No pending join requests for this group.
+                </div>
+              {:else}
                 <div class="divide-y divide-[var(--border-hairline)]">
                   {#each joinRequests as req (req.jid)}
-                    <div class="px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div>
-                        <div class="mono-data text-[var(--ink-primary)]">{req.jid}</div>
+                        <div class="mono-data font-medium text-[var(--ink-primary)]">{req.jid}</div>
                         {#if req.requested_at}
-                          <div class="text-[11px] text-[var(--ink-muted)]">
+                          <div class="text-[11px] text-[var(--ink-muted)] mt-0.5">
                             Requested {formatTime(req.requested_at)}
                           </div>
                         {/if}
@@ -1017,34 +1066,35 @@
                     </div>
                   {/each}
                 </div>
-              </div>
-            {/if}
+              {/if}
+            </div>
           {/if}
-        </div>
-      </div>
+        {/if}
+      </section>
     </div>
-  {:else}
-    <!-- Directory, Privacy & Newsletters -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Left: Phone Check + Contacts Detailed + Privacy/Blocklist -->
-      <div class="lg:col-span-6 space-y-5">
-        <!-- Phone Number WhatsApp Check -->
-        <div class="surface-card p-5 space-y-3">
+
+  {:else if subTab === 'directory'}
+    <!-- Golden Split: 38.2% Phone Check & Contacts | 61.8% User Profile Inspector & Privacy -->
+    <div class="golden-split">
+      <!-- Left 38.2%: Phone Check + Detailed Contacts -->
+      <div class="space-y-4">
+        <section class="surface-card p-4 space-y-3" aria-label="Phone number WhatsApp check">
           <h2 class="text-[15px] font-semibold text-[var(--ink-primary)]">
-            Phone Number WhatsApp Check
+            Phone Number Check
           </h2>
           <form onsubmit={handlePhoneCheck} class="flex gap-2">
             <input
               type="text"
               bind:value={checkPhoneInput}
               placeholder="+14155550199, 447700900123"
+              aria-label="Phone numbers to check"
               required
-              class="flex-1 px-3 py-1.5 text-xs mono-data field-control"
+              class="flex-1 min-w-0 px-3 py-1.5 text-xs mono-data field-control"
             />
             <button
               type="submit"
               disabled={checkLoading}
-              class="px-3.5 py-1.5 text-xs font-semibold btn-primary"
+              class="px-3.5 py-1.5 text-xs font-semibold btn-primary shrink-0"
             >
               {checkLoading ? 'Checking...' : 'Verify'}
             </button>
@@ -1054,13 +1104,13 @@
             <div class="divide-y divide-[var(--border-hairline)] border rounded-md" style="border-color: var(--border-hairline);">
               {#each checkResults as res (res.query)}
                 <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div>
-                    <div class="mono-data font-medium text-[var(--ink-primary)]">{res.query}</div>
+                  <div class="min-w-0">
+                    <div class="mono-data font-medium text-[var(--ink-primary)] truncate">{res.query}</div>
                     {#if res.jid}
-                      <div class="mono-data text-[11px] text-[var(--ink-secondary)]">{res.jid}</div>
+                      <div class="mono-data text-[11px] text-[var(--ink-secondary)] truncate">{res.jid}</div>
                     {/if}
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <span
                       class="px-2 py-0.5 rounded-full text-[11px] font-semibold border"
                       style={res.is_on_whatsapp
@@ -1083,45 +1133,118 @@
               {/each}
             </div>
           {/if}
+        </section>
 
-          {#if inspectedUser}
-            <div class="surface-inset p-3.5 text-xs space-y-2">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  {#if inspectedAvatar?.url}
-                    <img
-                      src={inspectedAvatar.url}
-                      alt={inspectedUser.jid}
-                      class="w-10 h-10 rounded-full object-cover border shrink-0"
-                      style="border-color: var(--border-hairline);"
-                    />
-                  {/if}
-                  <div class="min-w-0">
-                    <div class="font-semibold text-[var(--ink-primary)] truncate">
-                      Profile: <span class="mono-data">{inspectedUser.jid}</span>
-                    </div>
-                    <div class="text-[var(--ink-secondary)]">
-                      Verified Name: <span class="text-[var(--ink-primary)]">{inspectedUser.verified_name || '—'}</span>
-                    </div>
-                  </div>
-                </div>
+        <section class="surface-card overflow-hidden" aria-label="Detailed contacts directory">
+          <div
+            class="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2"
+            style="border-color: var(--border-hairline);"
+          >
+            <h2 class="text-[15px] font-semibold text-[var(--ink-primary)] tabular-nums">
+              Contacts ({contacts.length})
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <input
+                type="text"
+                bind:value={contactsSearch}
+                onkeydown={(e) => e.key === 'Enter' && void loadContactsDetailed()}
+                placeholder="Filter contacts..."
+                aria-label="Filter contacts"
+                class="px-2.5 py-1 text-xs field-control w-36"
+              />
+              <button
+                type="button"
+                onclick={() => void loadContactsDetailed()}
+                class="px-2.5 py-1 text-xs font-medium btn-secondary"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+
+          <div class="max-h-[420px] overflow-y-auto divide-y divide-[var(--border-hairline)]">
+            {#if contactsLoading && contacts.length === 0}
+              <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">Loading contacts...</div>
+            {:else if contacts.length === 0}
+              <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">No contacts match filter.</div>
+            {:else}
+              {#each contacts as c (c.jid)}
                 <button
                   type="button"
-                  onclick={() => void handleSubscribePresence(inspectedUser!.jid)}
-                  disabled={subscribingPresence}
-                  class="px-2.5 py-1 text-[11px] font-medium btn-secondary shrink-0"
+                  onclick={() => void handleInspectUser(c.jid)}
+                  class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-left hover:bg-[var(--bg-hover)] transition-colors"
                 >
-                  {subscribingPresence ? 'Subscribing...' : 'Subscribe Presence'}
+                  <div class="min-w-0">
+                    <div class="font-semibold text-[var(--ink-primary)] truncate">
+                      {c.name || c.push_name || c.phone || c.jid}
+                    </div>
+                    <div class="mono-data text-[11px] text-[var(--ink-secondary)] truncate">{c.jid}</div>
+                  </div>
+                  {#if c.phone}
+                    <span class="mono-data text-[11px] text-[var(--ink-muted)] shrink-0">{c.phone}</span>
+                  {/if}
                 </button>
+              {/each}
+            {/if}
+          </div>
+        </section>
+      </div>
+
+      <!-- Right 61.8%: User Inspector + Account Privacy & Blocklist -->
+      <div class="space-y-4">
+        <section class="surface-card p-5 space-y-3" aria-label="User profile inspector">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[15px] font-semibold text-[var(--ink-primary)]">
+              User &amp; Business Inspector
+            </h2>
+            {#if inspectedUser}
+              <button
+                type="button"
+                onclick={() => void handleSubscribePresence(inspectedUser!.jid)}
+                disabled={subscribingPresence}
+                class="px-2.5 py-1 text-xs font-medium btn-secondary shrink-0"
+              >
+                {subscribingPresence ? 'Subscribing...' : 'Subscribe Presence'}
+              </button>
+            {/if}
+          </div>
+
+          {#if !inspectedUser}
+            <div class="surface-inset p-6 text-center text-xs text-[var(--ink-secondary)]">
+              Verify a phone number or select a contact on the left to inspect profile, avatar, business info, and presence.
+            </div>
+          {:else}
+            <div class="surface-inset p-4 text-xs space-y-3">
+              <div class="flex items-center gap-3 min-w-0">
+                {#if inspectedAvatar?.url}
+                  <img
+                    src={inspectedAvatar.url}
+                    alt={inspectedUser.jid}
+                    class="w-11 h-11 rounded-full object-cover border shrink-0"
+                    style="border-color: var(--border-hairline);"
+                  />
+                {/if}
+                <div class="min-w-0">
+                  <div class="font-semibold text-[var(--ink-primary)] mono-data truncate">
+                    {inspectedUser.jid}
+                  </div>
+                  <div class="text-[var(--ink-secondary)] mt-0.5">
+                    Verified Name: <span class="text-[var(--ink-primary)]">{inspectedUser.verified_name || '—'}</span>
+                  </div>
+                </div>
               </div>
-              <div class="text-[var(--ink-secondary)]">
-                Status: <span class="text-[var(--ink-primary)]">{inspectedUser.status || '—'}</span>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t" style="border-color: var(--border-hairline);">
+                <div class="text-[var(--ink-secondary)]">
+                  Status: <span class="text-[var(--ink-primary)]">{inspectedUser.status || '—'}</span>
+                </div>
+                <div class="text-[var(--ink-secondary)]">
+                  Linked Devices: <span class="mono-data text-[var(--ink-primary)]">{inspectedUser.devices.length}</span>
+                </div>
               </div>
-              <div class="text-[var(--ink-secondary)]">
-                Linked Devices: <span class="mono-data text-[var(--ink-primary)]">{inspectedUser.devices.length}</span>
-              </div>
+
               {#if inspectedBiz && (inspectedBiz.category || inspectedBiz.description || inspectedBiz.email || inspectedBiz.website || inspectedBiz.address)}
-                <div class="pt-2 border-t space-y-1" style="border-color: var(--border-hairline);">
+                <div class="pt-2.5 border-t space-y-1" style="border-color: var(--border-hairline);">
                   <div class="font-semibold text-[var(--ink-primary)]">Business Profile</div>
                   {#if inspectedBiz.category}
                     <div class="text-[var(--ink-secondary)]">Category: <span class="text-[var(--ink-primary)]">{inspectedBiz.category}</span></div>
@@ -1142,60 +1265,9 @@
               {/if}
             </div>
           {/if}
-        </div>
+        </section>
 
-        <!-- Detailed Contacts Directory -->
-        <div class="surface-card overflow-hidden">
-          <div
-            class="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2"
-            style="border-color: var(--border-hairline);"
-          >
-            <h2 class="text-[15px] font-semibold text-[var(--ink-primary)]">
-              Detailed Contacts ({contacts.length})
-            </h2>
-            <div class="flex items-center gap-2">
-              <input
-                type="text"
-                bind:value={contactsSearch}
-                onkeydown={(e) => e.key === 'Enter' && void loadContactsDetailed()}
-                placeholder="Filter contacts..."
-                class="px-2.5 py-1 text-xs field-control w-40"
-              />
-              <button
-                type="button"
-                onclick={() => void loadContactsDetailed()}
-                class="px-2.5 py-1 text-xs font-medium btn-secondary"
-              >
-                Search
-              </button>
-            </div>
-          </div>
-
-          <div class="max-h-72 overflow-y-auto divide-y divide-[var(--border-hairline)]">
-            {#if contactsLoading && contacts.length === 0}
-              <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">Loading contacts...</div>
-            {:else if contacts.length === 0}
-              <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">No contacts match filter.</div>
-            {:else}
-              {#each contacts as c (c.jid)}
-                <div class="px-5 py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <div class="min-w-0">
-                    <div class="font-semibold text-[var(--ink-primary)] truncate">
-                      {c.name || c.push_name || c.phone || c.jid}
-                    </div>
-                    <div class="mono-data text-[11px] text-[var(--ink-secondary)] truncate">{c.jid}</div>
-                  </div>
-                  {#if c.phone}
-                    <span class="mono-data text-[11px] text-[var(--ink-muted)] shrink-0">{c.phone}</span>
-                  {/if}
-                </div>
-              {/each}
-            {/if}
-          </div>
-        </div>
-
-        <!-- Account Privacy & Blocklist -->
-        <div class="surface-card p-5 space-y-4">
+        <section class="surface-card p-5 space-y-4" aria-label="Account privacy and blocklist">
           <div class="flex items-center justify-between">
             <h2 class="text-[15px] font-semibold text-[var(--ink-primary)]">
               Account Privacy &amp; Blocklist
@@ -1236,11 +1308,13 @@
                 type="text"
                 bind:value={blockPhoneInput}
                 placeholder="Phone or JID to block"
+                aria-label="Phone or JID to block"
                 class="flex-1 px-3 py-1.5 text-xs mono-data field-control"
               />
               <button
                 type="button"
                 onclick={() => void handleBlockToggle(blockPhoneInput, true)}
+                disabled={!blockPhoneInput.trim()}
                 class="px-3 py-1.5 text-xs font-medium btn-danger"
               >
                 Block
@@ -1266,20 +1340,24 @@
               <p class="text-xs text-[var(--ink-muted)]">No blocked JIDs.</p>
             {/if}
           </div>
-        </div>
+        </section>
       </div>
+    </div>
 
-      <!-- Right: Newsletters / Channels -->
-      <div class="lg:col-span-6 space-y-5">
-        <div class="surface-card p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-[15px] font-semibold text-[var(--ink-primary)]">
-              Followed Newsletters ({newsletters.length})
-            </h2>
-          </div>
+  {:else}
+    <!-- Newsletters Mode: Golden Split 38.2% Channel List | 61.8% Channel Inspector & Messages -->
+    <div class="golden-split">
+      <!-- Left 38.2%: Channel Lookup + Followed Channels -->
+      <section class="surface-card p-4 space-y-4" aria-label="Newsletters directory">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[15px] font-semibold text-[var(--ink-primary)] tabular-nums">
+            Followed Channels ({newsletters.length})
+          </h2>
+        </div>
 
-          <form onsubmit={handleLookupNewsletter} class="flex flex-wrap gap-2">
-            <select bind:value={nlLookupMode} class="px-2.5 py-1.5 text-xs field-control">
+        <form onsubmit={handleLookupNewsletter} class="space-y-2">
+          <div class="flex gap-2">
+            <select bind:value={nlLookupMode} aria-label="Channel lookup mode" class="px-2.5 py-1.5 text-xs field-control">
               <option value="newsletter_id">Channel ID</option>
               <option value="invite">Invite Code</option>
             </select>
@@ -1287,110 +1365,119 @@
               type="text"
               bind:value={nlLookupInput}
               placeholder={nlLookupMode === 'newsletter_id' ? '120363...@newsletter' : 'Invite code or URL'}
+              aria-label="Channel ID or invite code"
               required
-              class="flex-1 min-w-[160px] px-3 py-1.5 text-xs mono-data field-control"
+              class="flex-1 min-w-0 px-3 py-1.5 text-xs mono-data field-control"
             />
-            <button type="submit" class="px-3 py-1.5 text-xs font-semibold btn-primary">
+            <button type="submit" class="px-3 py-1.5 text-xs font-semibold btn-primary shrink-0">
               Inspect
             </button>
-          </form>
-
-          <div class="divide-y divide-[var(--border-hairline)] border rounded-md" style="border-color: var(--border-hairline);">
-            {#if newslettersLoading && newsletters.length === 0}
-              <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">Loading channels...</div>
-            {:else if newsletters.length === 0}
-              <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">
-                No followed newsletters for this device slot.
-              </div>
-            {:else}
-              {#each newsletters as nl (nl.jid)}
-                {@const active = selectedNewsletter?.jid === nl.jid}
-                <div
-                  class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-                  style={active ? 'background-color: var(--pine-soft);' : ''}
-                >
-                  <button
-                    type="button"
-                    onclick={() => void selectNewsletter(nl)}
-                    class="text-left min-w-0 flex-1"
-                  >
-                    <div class="font-semibold text-[var(--ink-primary)] truncate">{nl.name}</div>
-                    <div class="text-[11px] text-[var(--ink-secondary)] tabular-nums">
-                      {nl.subscriber_count.toLocaleString()} subscribers
-                      {#if nl.role} &middot; {nl.role}{/if}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onclick={() => void handleFollowNewsletter(nl.jid, false)}
-                    class="px-2.5 py-1 text-[11px] font-medium btn-secondary"
-                  >
-                    Unfollow
-                  </button>
-                </div>
-              {/each}
-            {/if}
           </div>
-        </div>
+        </form>
 
-        {#if selectedNewsletter}
-          <div class="surface-card p-5 space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-semibold text-[var(--ink-primary)]">{selectedNewsletter.name}</h3>
-                <div class="text-xs mono-data text-[var(--ink-secondary)]">{selectedNewsletter.jid}</div>
-                {#if selectedNewsletter.description}
-                  <p class="text-xs text-[var(--ink-secondary)] mt-1">{selectedNewsletter.description}</p>
-                {/if}
-              </div>
-              <div class="flex items-center gap-1.5">
+        <div class="divide-y divide-[var(--border-hairline)] border rounded-md max-h-[60vh] overflow-y-auto" style="border-color: var(--border-hairline);">
+          {#if newslettersLoading && newsletters.length === 0}
+            <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">Loading channels...</div>
+          {:else if newsletters.length === 0}
+            <div class="p-6 text-center text-xs text-[var(--ink-secondary)]">
+              No followed newsletters for this device slot.
+            </div>
+          {:else}
+            {#each newsletters as nl (nl.jid)}
+              {@const active = selectedNewsletter?.jid === nl.jid}
+              <div
+                class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-[var(--bg-hover)] transition-colors"
+                style={active ? 'background-color: var(--pine-soft);' : ''}
+              >
                 <button
                   type="button"
-                  onclick={() => void handleFollowNewsletter(selectedNewsletter!.jid, true)}
-                  class="px-2.5 py-1 text-xs font-semibold btn-primary"
+                  onclick={() => void selectNewsletter(nl)}
+                  class="text-left min-w-0 flex-1"
                 >
-                  Follow
+                  <div class="font-semibold text-[var(--ink-primary)] truncate">{nl.name}</div>
+                  <div
+                    class="text-[11px] text-[var(--ink-secondary)] tabular-nums mt-0.5"
+                    style={active ? 'color: var(--pine-ink); font-weight: 500;' : ''}
+                  >
+                    {nl.subscriber_count.toLocaleString()} subscribers
+                    {#if nl.role} &middot; {nl.role}{/if}
+                  </div>
                 </button>
                 <button
                   type="button"
-                  onclick={() => void handleFollowNewsletter(selectedNewsletter!.jid, false)}
-                  class="px-2.5 py-1 text-xs font-medium btn-secondary"
+                  onclick={() => void handleFollowNewsletter(nl.jid, false)}
+                  class="px-2.5 py-1 text-[11px] font-medium btn-secondary shrink-0"
                 >
                   Unfollow
                 </button>
               </div>
-            </div>
+            {/each}
+          {/if}
+        </div>
+      </section>
 
-            <div class="border-t pt-3 space-y-2" style="border-color: var(--border-hairline);">
-              <div class="text-xs font-semibold text-[var(--ink-primary)]">Recent Channel Messages</div>
-              {#if nlMessagesLoading}
-                <div class="text-xs text-[var(--ink-secondary)] py-4">Loading channel feed...</div>
-              {:else if nlMessages.length === 0}
-                <div class="surface-inset p-4 text-center text-xs text-[var(--ink-secondary)]">
-                  No messages returned for this channel.
-                </div>
-              {:else}
-                <div class="space-y-2 max-h-80 overflow-y-auto">
-                  {#each nlMessages as m (m.server_id)}
-                    <div class="surface-inset p-3 text-xs space-y-1">
-                      <div class="flex items-center justify-between text-[11px] text-[var(--ink-secondary)] mono-data">
-                        <span>#{m.server_id} &middot; {m.message_type}</span>
-                        <span>{formatTime(m.timestamp)}</span>
-                      </div>
-                      <div class="text-[var(--ink-primary)] whitespace-pre-wrap break-words">
-                        {m.text || '(media / non-text update)'}
-                      </div>
-                      <div class="text-[11px] text-[var(--ink-muted)] tabular-nums">
-                        {m.views} views &middot; {m.reactions_count} reactions
-                      </div>
-                    </div>
-                  {/each}
-                </div>
+      <!-- Right 61.8%: Selected Channel Inspector & Feed -->
+      <section class="surface-card p-5 space-y-4" aria-label="Channel inspector">
+        {#if !selectedNewsletter}
+          <div class="p-10 text-center text-xs text-[var(--ink-secondary)]">
+            Select a followed channel or inspect one by ID/invite code on the left to view its feed.
+          </div>
+        {:else}
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-base font-semibold text-[var(--ink-primary)]">{selectedNewsletter.name}</h2>
+              <div class="text-xs mono-data text-[var(--ink-secondary)] mt-0.5">{selectedNewsletter.jid}</div>
+              {#if selectedNewsletter.description}
+                <p class="text-xs text-[var(--ink-secondary)] mt-1.5">{selectedNewsletter.description}</p>
               {/if}
             </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick={() => void handleFollowNewsletter(selectedNewsletter!.jid, true)}
+                class="px-3 py-1.5 text-xs font-semibold btn-primary"
+              >
+                Follow
+              </button>
+              <button
+                type="button"
+                onclick={() => void handleFollowNewsletter(selectedNewsletter!.jid, false)}
+                class="px-3 py-1.5 text-xs font-medium btn-secondary"
+              >
+                Unfollow
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t pt-4 space-y-2.5" style="border-color: var(--border-hairline);">
+            <div class="text-xs font-semibold text-[var(--ink-primary)]">Recent Channel Messages</div>
+            {#if nlMessagesLoading}
+              <div class="text-xs text-[var(--ink-secondary)] py-6 text-center">Loading channel feed...</div>
+            {:else if nlMessages.length === 0}
+              <div class="surface-inset p-6 text-center text-xs text-[var(--ink-secondary)]">
+                No messages returned for this channel.
+              </div>
+            {:else}
+              <div class="space-y-2.5 max-h-[56vh] overflow-y-auto">
+                {#each nlMessages as m (m.server_id)}
+                  <div class="surface-inset p-3.5 text-xs space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] text-[var(--ink-secondary)] mono-data">
+                      <span>#{m.server_id} &middot; {m.message_type}</span>
+                      <span>{formatTime(m.timestamp)}</span>
+                    </div>
+                    <div class="text-[var(--ink-primary)] whitespace-pre-wrap break-words">
+                      {m.text || '(media / non-text update)'}
+                    </div>
+                    <div class="text-[11px] text-[var(--ink-muted)] tabular-nums">
+                      {m.views} views &middot; {m.reactions_count} reactions
+                    </div>
+                  </div>
+                {/each}
+              </div>
+            {/if}
           </div>
         {/if}
-      </div>
+      </section>
     </div>
   {/if}
 </div>
@@ -1400,7 +1487,8 @@
     <button
       type="button"
       onclick={() => (showCreateModal = false)}
-      class="fixed inset-0 bg-[#161A18]/45 cursor-default"
+      class="fixed inset-0 cursor-default"
+      style="background-color: rgba(16, 20, 18, 0.55);"
       aria-label="Close modal backdrop"
     ></button>
     <div
@@ -1449,7 +1537,8 @@
     <button
       type="button"
       onclick={() => (showJoinModal = false)}
-      class="fixed inset-0 bg-[#161A18]/45 cursor-default"
+      class="fixed inset-0 cursor-default"
+      style="background-color: rgba(16, 20, 18, 0.55);"
       aria-label="Close modal backdrop"
     ></button>
     <div

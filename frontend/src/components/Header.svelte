@@ -12,15 +12,15 @@
 </script>
 
 <header
-  class="h-14 shrink-0 sticky top-0 z-20 px-4 lg:px-6 flex items-center justify-between gap-3 border-b"
+  class="h-14 shrink-0 sticky top-0 z-20 px-3 sm:px-4 lg:px-7 flex items-center justify-between gap-2 sm:gap-3 border-b"
   style="background-color: var(--bg-chrome); border-color: var(--border-hairline);"
 >
-  <div class="flex items-center gap-2.5 min-w-0">
+  <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 lg:flex-initial">
     <!-- Mobile navigation toggle -->
     <button
       type="button"
       onclick={() => appStore.setMobileNavOpen(true)}
-      class="lg:hidden p-1.5 rounded-md border text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]"
+      class="lg:hidden w-9 h-9 shrink-0 flex items-center justify-center rounded-md border text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors"
       style="background-color: var(--bg-surface); border-color: var(--border-strong);"
       aria-label="Open navigation menu"
     >
@@ -29,8 +29,7 @@
 
     <!-- Active Slot Switcher -->
     <div
-      class="flex items-center gap-2 px-2.5 py-1 rounded-md border min-w-0"
-      style="background-color: var(--bg-surface); border-color: var(--border-strong);"
+      class="focus-ring-within flex items-center gap-2 px-2 sm:px-2.5 min-h-9 lg:min-h-0 lg:py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] min-w-0 flex-1 sm:flex-initial transition-colors"
     >
       <span
         class="w-2 h-2 rounded-full shrink-0"
@@ -51,7 +50,7 @@
           const val = (e.currentTarget as HTMLSelectElement).value;
           appStore.selectDevice(val || null);
         }}
-        class="bg-transparent text-xs font-semibold text-[var(--ink-primary)] focus:outline-none pr-1 max-w-[180px] sm:max-w-[260px] truncate cursor-pointer"
+        class="bg-transparent text-xs font-semibold text-[var(--ink-primary)] focus:outline-none pr-5 w-full sm:w-auto sm:max-w-[260px] truncate cursor-pointer"
       >
         {#if appStore.devices.length === 0}
           <option value="">No device slots</option>
@@ -75,39 +74,31 @@
       {/if}
     </div>
 
-    <!-- Fleet Health Summary Pills -->
-    <div class="hidden md:flex items-center gap-1.5 text-xs tabular-nums">
-      <span
-        class="px-2 py-1 rounded-md border font-medium"
-        style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);"
-      >
-        <span class="mono-data font-semibold text-[var(--ink-primary)]">{totalDevices}</span> Total
-      </span>
-      <span
-        class="px-2 py-1 rounded-md border font-medium"
-        style="background-color: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text);"
-      >
-        <span class="mono-data font-semibold">{connectedDevices}</span> Connected
+    <!-- Compact Fleet Summary -->
+    <div
+      class="hidden md:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-xs tabular-nums"
+      style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);"
+    >
+      <span>
+        <span class="mono-data font-semibold" style="color: var(--ok-text);">{connectedDevices}</span>/<span class="mono-data font-semibold text-[var(--ink-primary)]">{totalDevices}</span> online
       </span>
       {#if pendingDevices > 0}
-        <span
-          class="px-2 py-1 rounded-md border font-medium"
-          style="background-color: var(--bg-surface); border-color: var(--border-hairline); color: var(--ink-secondary);"
-        >
-          <span class="mono-data font-semibold">{pendingDevices}</span> Pending Pair
+        <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
+        <span>
+          <span class="mono-data font-semibold" style="color: var(--warn-text);">{pendingDevices}</span> pending
         </span>
       {/if}
     </div>
   </div>
 
-  <!-- Live /ws Stream Pill & Gateway Utilities -->
-  <div class="flex items-center gap-2 shrink-0">
+  <!-- Live /ws Stream & Gateway Controls -->
+  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
     <div class="flex items-center">
       <button
         type="button"
         onclick={() => appStore.setTab('webhooks')}
         title="Open live /ws stream console"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-l-md text-xs font-medium border border-r-0 transition-colors tabular-nums"
+        class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 min-h-9 lg:min-h-0 lg:py-1.5 rounded-l-md text-xs font-medium border border-r-0 transition-colors tabular-nums"
         style={`background-color: ${
           appStore.wsState === 'connected'
             ? 'var(--ok-bg)'
@@ -129,7 +120,7 @@
         };`}
       >
         <span
-          class={`w-2 h-2 rounded-full ${appStore.wsState === 'connecting' ? 'animate-pulse' : ''}`}
+          class={`w-2 h-2 rounded-full shrink-0 ${appStore.wsState === 'connecting' ? 'animate-pulse' : ''}`}
           style={`background-color: ${
             appStore.wsState === 'connected'
               ? 'var(--ok-text)'
@@ -140,13 +131,13 @@
         ></span>
         <span class="mono-data">
           {appStore.wsState === 'connected'
-            ? '/ws Connected'
+            ? '/ws'
             : appStore.wsState === 'connecting'
-              ? '/ws Connecting'
-              : '/ws Offline'}
+              ? '/ws…'
+              : '/ws off'}
         </span>
         <span class="hidden sm:inline opacity-80 mono-data">
-          · {appStore.wsEvents.length} events
+          · {appStore.wsEvents.length}
         </span>
       </button>
       <button
@@ -154,45 +145,32 @@
         onclick={() => appStore.reconnectWs()}
         title="Reconnect WebSocket stream"
         aria-label="Reconnect WebSocket stream"
-        class="px-2 py-1 rounded-r-md border text-xs font-medium hover:bg-[var(--bg-hover)]"
-        style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);"
+        class="w-9 h-9 lg:w-auto lg:h-auto lg:p-1.5 flex items-center justify-center rounded-r-md border text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+        style="background-color: var(--bg-surface); border-color: var(--border-strong);"
       >
         <Icon name="refresh" class="w-3.5 h-3.5" />
       </button>
     </div>
 
-    <div class="hidden sm:flex items-center gap-1.5">
-      <a
-        href="/swagger-ui"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium hover:bg-[var(--bg-hover)]"
-        style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);"
-        title="OpenAPI 3.1 / Swagger UI"
-      >
-        <span>Swagger</span>
-        <Icon name="external" class="w-3 h-3 text-[var(--ink-secondary)]" />
-      </a>
-      <a
-        href="/metrics"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium hover:bg-[var(--bg-hover)]"
-        style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);"
-        title="Prometheus /metrics"
-      >
-        <span class="mono-data">/metrics</span>
-        <Icon name="external" class="w-3 h-3 text-[var(--ink-secondary)]" />
-      </a>
-    </div>
+    <a
+      href="/metrics"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hidden sm:inline-flex items-center gap-1 px-2.5 min-h-9 lg:min-h-0 lg:py-1.5 rounded-md border text-xs font-medium hover:bg-[var(--bg-hover)] transition-colors"
+      style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary);"
+      title="Prometheus /metrics"
+    >
+      <span class="mono-data">/metrics</span>
+      <Icon name="external" class="w-3 h-3 text-[var(--ink-secondary)]" />
+    </a>
 
     <button
       type="button"
       onclick={() => appStore.toggleTheme()}
       title={appStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-label={appStore.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      class="p-1.5 rounded-md border hover:bg-[var(--bg-hover)] transition-colors"
-      style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);"
+      class="w-9 h-9 lg:w-auto lg:h-auto lg:p-1.5 flex items-center justify-center rounded-md border text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+      style="background-color: var(--bg-surface); border-color: var(--border-strong);"
     >
       <Icon name={appStore.theme === 'dark' ? 'sun' : 'moon'} class="w-4 h-4" />
     </button>
@@ -205,8 +183,8 @@
       }}
       title={appStore.healthInfo ? `Refresh fleet & health (${appStore.healthInfo.status})` : 'Refresh fleet status'}
       aria-label="Refresh fleet status"
-      class="p-1.5 rounded-md border hover:bg-[var(--bg-hover)]"
-      style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);"
+      class="w-9 h-9 lg:w-auto lg:h-auto lg:p-1.5 flex items-center justify-center rounded-md border text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors"
+      style="background-color: var(--bg-surface); border-color: var(--border-strong);"
     >
       <Icon name="refresh" class={`w-4 h-4 ${appStore.devicesLoading ? 'animate-spin' : ''}`} />
     </button>

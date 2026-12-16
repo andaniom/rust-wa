@@ -28,7 +28,7 @@
   <div class="flex-1 flex flex-col min-w-0">
     <Header />
 
-    <main class="flex-1 px-4 py-5 lg:px-6 overflow-y-auto">
+    <main class="flex-1 px-4 py-5 lg:px-7 lg:py-6 overflow-y-auto">
       <div class="max-w-[1600px] w-full mx-auto">
         {#if appStore.activeTab === 'devices'}
           <DevicesView />

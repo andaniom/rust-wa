@@ -61,7 +61,8 @@
   <button
     type="button"
     onclick={onClose}
-    class="fixed inset-0 bg-[#161A18]/45 cursor-default"
+    class="fixed inset-0 cursor-default"
+    style="background-color: rgba(17, 20, 18, 0.48);"
     aria-label="Close modal backdrop"
   ></button>
 
@@ -79,14 +80,14 @@
         <h2 id="create-device-title" class="text-[15px] font-semibold text-[var(--ink-primary)]">
           New Device Slot
         </h2>
-        <p class="text-xs text-[var(--ink-secondary)]">
+        <p class="text-xs text-[var(--ink-secondary)] mt-0.5">
           Register an isolated multi-device SQLite session
         </p>
       </div>
       <button
         type="button"
         onclick={onClose}
-        class="p-1.5 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]"
+        class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] transition-colors shrink-0"
         aria-label="Close modal"
       >
         <Icon name="x" class="w-4 h-4" />
