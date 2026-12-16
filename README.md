@@ -1,5 +1,8 @@
 # rust-wa
 
+[![CI](https://github.com/andaniom/rust-wa/actions/workflows/ci.yml/badge.svg)](https://github.com/andaniom/rust-wa/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Self-hosted, multi-device **WhatsApp Web Gateway, REST API, Blast/Schedule Engine, MCP Server, and Svelte 5 Operations Console** written in **Rust**.
 
 Inspired by [go-whatsapp-web-multidevice (GOWA)](https://github.com/aldinokemal/go-whatsapp-web-multidevice), `rust-wa` is built from the ground up with `axum`, `whatsapp-rust`, `sqlx` (SQLite WAL), `utoipa` (OpenAPI 3.1 + Swagger UI), `rmcp` (Model Context Protocol), and an embedded Svelte 5 dashboard (`rust-embed`).
@@ -87,7 +90,15 @@ cargo run --bin rust-wa -- --allow-unauthenticated --host 127.0.0.1 --port 3000
 - **Prometheus Metrics:** `http://127.0.0.1:3000/metrics`
 - **MCP HTTP Endpoint:** `http://127.0.0.1:3000/mcp`
 
-### 3. Run in MCP Stdio Mode
+### 3. Run with Docker Compose
+
+```bash
+APP_BASIC_AUTH=admin:changeme docker compose up -d --build
+```
+
+Session SQLite databases and media storage are persisted in `./data/`.
+
+### 4. Run in MCP Stdio Mode
 
 ```bash
 cargo run --bin rust-wa -- --mcp-stdio --allow-unauthenticated

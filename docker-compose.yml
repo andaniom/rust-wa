@@ -1,0 +1,22 @@
+services:
+  rust-wa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rust-wa
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "3000"
+      # Set strong Basic Auth credentials for production, or use APP_ALLOW_UNAUTHENTICATED=true for local dev
+      APP_BASIC_AUTH: "${APP_BASIC_AUTH:-admin:changeme}"
+      DB_PATH: "/app/data/rust-wa.db"
+      STORAGE_DIR: "/app/data/storage"
+      RUST_LOG: "${RUST_LOG:-info}"
+      # Optional global webhook settings:
+      # WHATSAPP_WEBHOOK: "https://example.com/webhook"
+      # WHATSAPP_WEBHOOK_SECRET: "your-hmac-secret"
+    volumes:
+      - ./data:/app/data
