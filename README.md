@@ -138,6 +138,15 @@ See [docs/WORKFLOW_AND_TASKS.md](docs/WORKFLOW_AND_TASKS.md) for the multi-phase
 
 ---
 
+## Acknowledgements & Tech Stack
+
+- **Reference & Inspiration:** [aldinokemal/go-whatsapp-web-multidevice (GOWA)](https://github.com/aldinokemal/go-whatsapp-web-multidevice)
+- **WhatsApp Web Multi-Device Protocol:** [oxidezap/whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) (`v0.8.0` — `whatsapp-rust`, `whatsapp-rust-sqlite-storage`, `whatsapp-rust-tokio-transport`, `whatsapp-rust-ureq-http-client`)
+- **Backend & Storage:** `axum`, `tokio`, `sqlx` (SQLite WAL), `utoipa` / `utoipa-swagger-ui`, `rmcp`, `rust-embed`
+- **Frontend:** Svelte 5, Vite, Tailwind CSS v4
+
+---
+
 ## Disclaimer
 
 This project is an independent open-source implementation built on unofficial WhatsApp Web Multi-Device protocol libraries (`whatsapp-rust`) and is not affiliated with, endorsed by, or supported by WhatsApp or Meta. Use responsibly and in accordance with WhatsApp's Terms of Service.
