@@ -17,7 +17,7 @@ services:
       DB_PATH: "/app/data/rust-wa.db"
       STORAGE_DIR: "/app/data/storage"
       RUST_LOG: "${RUST_LOG:-info}"
-      WHATSAPP_WEBHOOK: "${WHATSAPP_WEBHOOK:-http://host.docker.internal:3100/webhook}"
+      WHATSAPP_WEBHOOK: "${WHATSAPP_WEBHOOK:-}"
       WHATSAPP_WEBHOOK_SECRET: "${WHATSAPP_WEBHOOK_SECRET:-}"
     volumes:
       - ./data:/app/data
