@@ -1150,12 +1150,20 @@
                 <Icon name="paperclip" class="w-4 h-4" />
               </button>
 
-              <input
-                type="text"
+              <textarea
+                rows={Math.min(5, Math.max(1, draftText.split('\n').length))}
                 bind:value={draftText}
+                onkeydown={(e) => {
+                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!sending && (draftText.trim() || mediaFile)) {
+                      (e.currentTarget as HTMLTextAreaElement).form?.requestSubmit();
+                    }
+                  }
+                }}
                 placeholder={mediaFile ? 'Optional caption...' : `Write a message to ${chat.name || shortJid(chat.jid)}...`}
-                class="flex-1 min-w-0 px-2.5 sm:px-3 py-2 text-[13px] field-control"
-              />
+                class="flex-1 min-w-0 min-h-[36px] max-h-36 px-2.5 sm:px-3 py-2 text-[13px] leading-snug field-control resize-y"
+              ></textarea>
 
               <button
                 type="submit"
