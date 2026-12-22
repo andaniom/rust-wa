@@ -5,7 +5,6 @@
   import {
     disappearingLabel,
     formatBytes,
-    formatShortTime,
     formatTime,
     shortJid,
   } from '../lib/format';
@@ -418,7 +417,7 @@
     <div class="surface-card overflow-hidden golden-split !items-stretch !gap-0 h-[calc(100dvh-14.5rem)] min-h-[420px] lg:h-[calc(100dvh-11.5rem)] lg:min-h-[500px]">
       <!-- Thread Master List (38.2%) -->
       <div
-        class={`${mobileShowThread ? 'hidden lg:flex' : 'flex'} lg:border-r flex-col h-full min-h-0`}
+        class={`${mobileShowThread ? 'hidden lg:flex' : 'flex'} lg:border-r flex-col h-full min-h-0 min-w-0`}
         style="border-color: var(--border-hairline);"
       >
         <div class="p-3.5 border-b space-y-3 shrink-0" style="border-color: var(--border-hairline);">
@@ -471,9 +470,22 @@
               </button>
             </div>
 
-            <span class="text-[11px] text-[var(--ink-muted)] tabular-nums">
-              {chats.length} {chats.length === 1 ? 'thread' : 'threads'}
-            </span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-[var(--ink-muted)] tabular-nums">
+                {chats.length} {chats.length === 1 ? 'thread' : 'threads'}
+              </span>
+              <button
+                type="button"
+                onclick={() => void loadChats()}
+                disabled={chatsLoading || !appStore.activeDeviceId}
+                title="Refresh thread list"
+                aria-label="Refresh thread list"
+                class="p-1 rounded border hover:bg-[var(--bg-hover)] disabled:opacity-50"
+                style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);"
+              >
+                <Icon name="refresh" class={`w-3.5 h-3.5 ${chatsLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -522,10 +534,10 @@
 
                 <div class="flex flex-col items-end gap-1.5 shrink-0">
                   <span
-                    class="text-[11px] mono-data"
+                    class="text-[11px] mono-data whitespace-nowrap"
                     style={`color: ${isSelected ? 'var(--ink-secondary)' : 'var(--ink-muted)'};`}
                   >
-                    {formatShortTime(chat.last_message_time)}
+                    {formatTime(chat.last_message_time)}
                   </span>
                   {#if chat.unread_count > 0}
                     <span
@@ -544,7 +556,7 @@
 
       <!-- Detail Message Timeline (61.8%) -->
       <div
-        class={`${mobileShowThread ? 'flex' : 'hidden lg:flex'} flex-col h-full min-h-0`}
+        class={`${mobileShowThread ? 'flex' : 'hidden lg:flex'} flex-col h-full min-h-0 min-w-0`}
         style="background-color: var(--bg-canvas);"
       >
         {#if !selectedChat}
@@ -587,7 +599,7 @@
                       <span style={presenceByJid[chat.jid].unavailable ? 'color: var(--ink-muted);' : 'color: var(--ok-text);'}>
                         &middot; {presenceByJid[chat.jid].unavailable
                           ? presenceByJid[chat.jid].last_seen
-                            ? `last seen ${formatShortTime(presenceByJid[chat.jid].last_seen)}`
+                            ? `last seen ${formatTime(presenceByJid[chat.jid].last_seen)}`
                             : 'offline'
                           : 'online'}
                       </span>
@@ -703,6 +715,17 @@
                   : 'background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-secondary);'}
               >
                 Media Only
+              </button>
+
+              <button
+                type="button"
+                onclick={() => void loadMessages()}
+                disabled={messagesLoading}
+                title="Fetch latest messages"
+                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium btn-secondary"
+              >
+                <Icon name="refresh" class={`w-3.5 h-3.5 ${messagesLoading ? 'animate-spin' : ''}`} />
+                Refresh
               </button>
             </div>
           </div>
@@ -841,7 +864,7 @@
                       {#if msg.is_pinned}
                         <Icon name="pin" class="w-3 h-3 text-[var(--pine-ink)]" />
                       {/if}
-                      <span class="mono-data">{formatShortTime(msg.timestamp)}</span>
+                      <span class="mono-data whitespace-nowrap">{formatTime(msg.timestamp)}</span>
                       {#if msg.is_from_me && !msg.is_revoked}
                         {@const ackState = ackMap[msg.id] ?? ''}
                         {#if ackState === 'read' || ackState === 'played'}
