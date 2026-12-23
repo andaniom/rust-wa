@@ -14,7 +14,7 @@ rust-wa-whatsapp = { path = "crates/rust-wa-whatsapp" }
 rust-wa-workers = { path = "crates/rust-wa-workers" }
 
 # WhatsApp Web MD
-whatsapp-rust = "0.8.0"
+whatsapp-rust = "0.9.0"
 whatsapp-rust-sqlite-storage = "0.8.0"
 whatsapp-rust-tokio-transport = "0.8.0"
 whatsapp-rust-ureq-http-client = "0.8.0"
