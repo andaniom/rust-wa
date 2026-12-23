@@ -17,7 +17,7 @@ rust-wa-workers = { path = "crates/rust-wa-workers" }
 whatsapp-rust = "0.8.0"
 whatsapp-rust-sqlite-storage = "0.8.0"
 whatsapp-rust-tokio-transport = "0.8.0"
-whatsapp-rust-ureq-http-client = "0.8.0"
+whatsapp-rust-ureq-http-client = "0.9.0"
 
 # SQLite Persistence
 sqlx = { version = "0.9", features = ["sqlite", "runtime-tokio", "migrate", "chrono", "json"] }
